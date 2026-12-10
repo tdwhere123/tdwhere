@@ -1,4 +1,4 @@
-import { evidence } from '../model'
+import { evidence, graphEdges } from '../model'
 import type { FilmFrame } from '../film'
 import type { ArtName } from './presets'
 import { HORIZON } from '../grounds'
@@ -198,36 +198,193 @@ const single: Record<ArtName, Recipe> = {
         : [0.3 + r() * 0.7, 0.76 + r() * 0.1, pick(['#f7f5ee', '#e4eef0'], r)],
   },
   pigment: {
-    ground: '#17242c',
+    ground: '#142336',
     color(x, y, r) {
-      const olive = smooth(0.45, 0.95, x) * smooth(0.35, 0.9, y)
-      if (r() < olive * 0.8)
-        return pick(['#3d4a33', '#4f5a3a', '#34422f', '#5b6341'], r)
-      return pick(['#1d3240', '#243a47', '#2c4150', '#1a2a33', '#33495a', '#151d22'], r)
+      const waterLine = 0.31 + Math.sin(x * 4.2 + 0.6) * 0.014
+      if (y < waterLine) {
+        const horizonGlow = smooth(0.16, waterLine, y) * (1 - Math.abs(x - 0.56) * 0.85)
+        if (r() < horizonGlow * 0.52)
+          return pick(['#5b5663', '#736259', '#8a7258', '#4c5166'], r)
+        return pick(['#1b304b', '#233c5c', '#2c4869', '#192940', '#334d6b'], r)
+      }
+      if (Math.abs(y - waterLine) < 0.024 && (x < 0.36 || x > 0.72))
+        return pick(['#162738', '#1f3442', '#263c3e', '#1a2d3d'], r)
+      const olive = smooth(0.38, 0.95, x) * smooth(0.42, 0.94, y)
+      if (r() < olive * 0.48)
+        return pick(['#294746', '#33503f', '#244047', '#3f563e'], r)
+      return pick(['#13273e', '#193550', '#1f415b', '#162d44', '#274c63', '#102033'], r)
     },
-    angle: (x, y, r) => 0.5 + Math.sin(x * 3 + y * 2.2) * 0.7 + (r() - 0.5) * 0.5,
-    density: () => 0.92,
+    angle(x, y, r) {
+      if (y < 0.31) return 0.14 + Math.sin(x * 3.4 + y * 2.5) * 0.36 + (r() - 0.5) * 0.38
+      return (r() - 0.5) * 0.18 + Math.sin(x * 4.5 + y * 9.0) * 0.07
+    },
+    density: (_x, y) => (y < 0.31 ? 0.86 : 0.94),
+    accents(ctx, w, h, r) {
+      const unit = Math.min(w, h) / 1000
+      const byId = new Map(evidence.map((n) => [n.id, n]))
+
+      // Soft warm horizon shimmer where twilight sky meets still water
+      for (let i = 0; i < 28; i++) {
+        const hx = (0.14 + r() * 0.76) * w
+        const hy = (0.31 + (r() - 0.5) * 0.026) * h
+        stroke(
+          ctx,
+          hx,
+          hy,
+          (r() - 0.5) * 0.12,
+          (34 + r() * 52) * unit,
+          (5 + r() * 6) * unit,
+          jitter(pick(['#8e7659', '#6e6a73', '#a6875c'], r), r, 0.45),
+          0.38,
+          r,
+        )
+      }
+
+      // Superseded memory record fades into cool slate mist in the background
+      for (const node of evidence) {
+        if (node.current) continue
+        const gx = node.x * w,
+          gy = node.y * h
+        for (let k = 0; k < 7; k++) {
+          stroke(
+            ctx,
+            gx + (r() - 0.5) * 34 * unit,
+            gy + (r() - 0.5) * 22 * unit,
+            (r() - 0.5) * 0.4,
+            (22 + r() * 20) * unit,
+            (6 + r() * 5) * unit,
+            jitter('#53697d', r, 0.4),
+            0.36,
+            r,
+          )
+        }
+      }
+
+      // Curved golden-ochre oil brushstrokes linking active memory clusters
+      for (const [aId, bId] of graphEdges) {
+        const a = byId.get(aId),
+          b = byId.get(bId)
+        if (!a || !b || !a.current || !b.current) continue
+        const ax = a.x * w,
+          ay = a.y * h,
+          bx = b.x * w,
+          by = b.y * h
+        const mx = (ax + bx) * 0.5,
+          my = (ay + by) * 0.5 - (28 + r() * 26) * unit
+        const steps = 14
+        for (let s = 1; s < steps; s++) {
+          const t = s / steps,
+            mt = 1 - t
+          const px = mt * mt * ax + 2 * mt * t * mx + t * t * bx + (r() - 0.5) * 8 * unit
+          const py = mt * mt * ay + 2 * mt * t * my + t * t * by + (r() - 0.5) * 8 * unit
+          const tx = 2 * mt * (mx - ax) + 2 * t * (bx - mx)
+          const ty = 2 * mt * (my - ay) + 2 * t * (by - my)
+          const ang = Math.atan2(ty, tx) + (r() - 0.5) * 0.18
+          stroke(
+            ctx,
+            px,
+            py,
+            ang,
+            (18 + r() * 16) * unit,
+            (4 + r() * 3.5) * unit,
+            jitter(pick(['#c89a52', '#dfb972', '#8f754a'], r), r, 0.45),
+            0.46,
+            r,
+          )
+        }
+      }
+
+      // Active memory lanterns & Monet broken-color water reflections below each node
+      for (const node of evidence) {
+        if (!node.current) continue
+        const nx = node.x * w,
+          ny = node.y * h
+        const scale = 0.82 + node.weight * 0.11
+
+        // Broken-color horizontal reflection column shimmering down the water
+        const ripples = 7 + Math.round(node.weight)
+        for (let k = 1; k <= ripples; k++) {
+          const t = k / ripples
+          const ry = ny + (14 + t * 118 * scale) * unit
+          if (ry > h * 0.97) break
+          const spread = (10 + t * 34) * unit
+          const rx = nx + (r() - 0.5) * spread
+          const hueHex =
+            t < 0.4
+              ? pick(['#f2d58f', '#e3b25c'], r)
+              : t < 0.75
+                ? pick(['#c99649', '#997c4d', '#587d91'], r)
+                : pick(['#446982', '#7d6b48'], r)
+          stroke(
+            ctx,
+            rx,
+            ry,
+            (r() - 0.5) * 0.12,
+            (18 + (1 - t * 0.35) * 24) * unit * scale,
+            (3.8 + (1 - t) * 4.2) * unit,
+            jitter(hueHex, r, 0.4),
+            0.68 * (1 - t * 0.52),
+            r,
+          )
+        }
+
+        // Warm amber oil halo around the memory lantern
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2 + r() * 0.5
+          const rad = (10 + r() * 16) * unit * scale
+          stroke(
+            ctx,
+            nx + Math.cos(a) * rad,
+            ny + Math.sin(a) * rad * 0.72,
+            a + Math.PI * 0.5 + (r() - 0.5) * 0.3,
+            (20 + r() * 16) * unit * scale,
+            (6.5 + r() * 4) * unit,
+            jitter(pick(['#c88e41', '#dda958', '#9e6f34'], r), r, 0.4),
+            0.55,
+            r,
+          )
+        }
+
+        // Thick impasto cream-gold lantern core
+        for (let k = 0; k < 5; k++) {
+          stroke(
+            ctx,
+            nx + (r() - 0.5) * 10 * unit,
+            ny + (r() - 0.5) * 7 * unit,
+            (r() - 0.5) * 0.45,
+            (14 + r() * 12) * unit * scale,
+            (5.5 + r() * 3.5) * unit,
+            jitter(pick(['#fff4d2', '#f7df9e', '#ecc16d'], r), r, 0.3),
+            0.94,
+            r,
+          )
+        }
+      }
+    },
     highlights(r) {
-      if (r() < 0.2)
-        return [r(), r(), pick(['#9fb3b8', '#7f989f', '#b8b69a'], r)]
-      if (r() < 0.55) return null
+      if (r() < 0.24)
+        return [r(), 0.33 + r() * 0.64, pick(['#7fa0b5', '#6889a1', '#9cb5be'], r)]
+      if (r() < 0.5) return null
       const e = pick(evidence.filter((n) => n.current), r)
       const a = r() * Math.PI * 2,
-        d = Math.abs(r() + r() - 1) * 0.12
+        d = Math.abs(r() + r() - 1) * 0.1
       return [
         e.x + Math.cos(a) * d,
-        e.y + Math.sin(a) * d * 0.7,
-        pick(['#e7c982', '#f3dfa8', '#c9a55f', '#d8b36e'], r),
+        e.y + Math.sin(a) * d * 0.68,
+        pick(['#e9cc86', '#f7e5b4', '#d4a85c', '#fff3cf'], r),
       ]
     },
   },
   construction: {
     ground: '#efe6d3',
     color(x, y, r) {
-      if (y < horizon)
+      const ridge = horizon + Math.sin(x * 5.2 + 0.8) * 0.014
+      if (Math.abs(y - ridge) < 0.024)
+        return pick(['#6f807c', '#838f7e', '#5f7173', '#969c86'], r)
+      if (y < ridge)
         return pick(
-          y < horizon - 0.12
-            ? ['#eee2c4', '#f3e9d2', '#e6d3aa', '#e0d8cc', '#f0dcae']
+          y < ridge - 0.12
+            ? ['#eee2c4', '#f3e9d2', '#e6d3aa', '#dce2e4', '#f0dcae']
             : ['#e9cf98', '#f0dcae', '#dcc7a4', '#e6c58a'],
           r,
         )
@@ -239,21 +396,89 @@ const single: Record<ArtName, Recipe> = {
         : pick(['#c89a4f', '#d6ae63', '#caa05a', '#e0bb72', '#bf8a48'], r)
     },
     angle(x, y, r) {
-      if (y < horizon) return (r() - 0.5) * 0.5
+      if (y < horizon) return (r() - 0.5) * 0.42
       return Math.atan2(vanish[1] - y, vanish[0] - x) + (r() - 0.5) * 0.06
     },
     density: (x, y) =>
-      y < horizon ? 0.28 + smooth(0.35, 1, x) * 0.35 : 0.5 + smooth(0, 0.6, x) * 0.5,
+      y < horizon ? 0.34 + smooth(0.3, 1, x) * 0.36 : 0.54 + smooth(0, 0.6, x) * 0.46,
     accents(ctx, w, h, r) {
+      const unit = Math.min(w, h) / 1000
+      const tops: [number, number, number][] = []
       for (let i = 0; i < 8; i++) {
         const t = i / 7,
           depth = 1 - t * 0.78
-        const x = (0.28 + t * 0.52) * w,
-          base = h * (0.94 - t * (0.94 - horizon - 0.03))
-        const post = h * 0.16 * depth
-        stroke(ctx, x, base - post / 2, -Math.PI / 2 + (r() - 0.5) * 0.08, post, 8 * depth + 3, jitter('#2f2923', r, 0.4), 0.85, r)
+        const x = (0.24 + t * 0.56) * w,
+          base = h * (0.93 - t * (0.93 - horizon - 0.03))
+        const post = h * 0.175 * depth
+        const thick = (9 * depth + 3.2) * unit
+        // Cool violet-umber cast shadow grounded across the furrow
+        stroke(
+          ctx,
+          x + post * 0.24,
+          base + 2 * unit,
+          0.12 + (r() - 0.5) * 0.08,
+          post * 0.62,
+          thick * 0.85,
+          jitter('#554c52', r, 0.35),
+          0.52,
+          r,
+        )
+        // Upright dark-umber timber guardrail post
+        stroke(
+          ctx,
+          x,
+          base - post / 2,
+          -Math.PI / 2 + (r() - 0.5) * 0.06,
+          post,
+          thick,
+          jitter('#2f2822', r, 0.38),
+          0.9,
+          r,
+        )
+        // Sunlit warm-cream impasto rim catching light on the left edge of the post
+        stroke(
+          ctx,
+          x - thick * 0.34,
+          base - post * 0.54,
+          -Math.PI / 2 + (r() - 0.5) * 0.05,
+          post * 0.86,
+          Math.max(2 * unit, thick * 0.34),
+          jitter('#f4e2b6', r, 0.3),
+          0.78,
+          r,
+        )
+        tops.push([x, base - post * 0.82, depth])
+      }
+      // Broken-brushstroke surveyor cord linking the guardrail posts toward the horizon
+      for (let i = 0; i < tops.length - 1; i++) {
+        const [x0, y0, d0] = tops[i],
+          [x1, y1] = tops[i + 1]
+        const steps = 6
+        for (let s = 1; s < steps; s++) {
+          const t = s / steps
+          const sag = Math.sin(t * Math.PI) * 5.5 * d0 * unit
+          const px = x0 + (x1 - x0) * t,
+            py = y0 + (y1 - y0) * t + sag
+          stroke(
+            ctx,
+            px,
+            py,
+            Math.atan2(y1 - y0, x1 - x0) + (r() - 0.5) * 0.08,
+            (13 * d0 + 5) * unit,
+            (2.8 * d0 + 1.4) * unit,
+            jitter(pick(['#efe0b8', '#c89e57', '#6a5846'], r), r, 0.35),
+            0.66,
+            r,
+          )
+        }
       }
     },
+    highlights: (r) =>
+      r() < 0.36
+        ? [0.15 + r() * 0.8, r() * 0.34, pick(['#fbf3de', '#fff8e7', '#f4e1b6'], r)]
+        : r() < 0.72
+          ? [0.08 + r() * 0.84, 0.44 + r() * 0.5, pick(['#f5dc9c', '#ebd08a', '#faeab9'], r)]
+          : null,
   },
   manuscript: {
     ground: '#f4efe4',

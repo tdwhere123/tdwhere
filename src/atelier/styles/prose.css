@@ -1,6 +1,4 @@
-/* About. */
-/* Essay index. Typography carries the composition. */
-/* Readable original essays, independently of decorative layout. */
+/* Readable original essays on cotton paper: carbon-sepia ink, warm tonal zones, smouldering progress line. */
 /* how far you have read: a line smouldering along the top, its tip still alight */
 .a-reading-progress {
   position: fixed;
@@ -8,32 +6,42 @@
   left: 0;
   height: 2px;
   width: 100%;
-  transform: scaleX(var(--reading, 0));
+  scale: 0 1;
   transform-origin: left;
-  background: linear-gradient(90deg, rgba(90, 30, 8, 0.4), #b2441a 70%, #ff9a3c 97%, #ffe2a8);
-  box-shadow: 0 0 10px rgba(255, 120, 40, 0.55), 0 0 2px rgba(255, 200, 120, 0.8);
+  background: linear-gradient(
+    90deg,
+    rgba(138, 72, 34, 0.36),
+    #9a481e 58%,
+    #d96226 88%,
+    #f5a442 97%,
+    #fff0c2
+  );
+  box-shadow:
+    0 0 8px rgba(217, 98, 38, 0.42),
+    0 0 2px rgba(154, 72, 30, 0.45);
   z-index: 61;
+  pointer-events: none;
 }
 .a-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font: 11px/1 var(--a-mono);
   letter-spacing: 0.05em;
   margin-bottom: 40px;
-  color: #7b6a58;
+  color: #756758;
 }
 .a-toc-label {
   font: 11px/1 var(--a-mono);
   letter-spacing: 0.06em;
-  color: #93572d;
+  color: #9a5226;
 }
 .a-reading-layout {
   display: grid;
-  grid-template-columns: minmax(0, 740px) 200px;
+  grid-template-columns: minmax(0, 720px) 224px;
   justify-content: center;
-  gap: 6vw;
-  padding: 60px 7% 0;
+  gap: 5vw;
+  padding: 54px 6% 0;
 }
 .a-reading-layout > .a-prose {
   grid-column: 1;
@@ -43,92 +51,115 @@
   grid-column: 2;
   grid-row: 1;
 }
+/* subtle warm paper tint block instead of left hairline */
 .a-toc {
   align-self: start;
   position: sticky;
-  top: 110px;
+  top: 108px;
   max-height: calc(100vh - 140px);
   overflow: auto;
   scrollbar-width: thin;
+  padding: 22px 20px;
+  border-radius: 12px;
+  background: rgba(228, 218, 200, 0.36);
 }
 .a-toc summary {
   font-size: 12px;
   cursor: pointer;
-  color: #93572d;
+  color: #9a5226;
 }
 .a-toc nav {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  margin-top: 20px;
+  gap: 10px;
+  margin-top: 16px;
 }
 .a-toc nav > a {
   font-size: 13px;
   line-height: 1.6;
-  color: #6f5f50;
+  color: #6b5e50;
+  transition: color var(--a-t-quick);
 }
 .a-toc nav > a[data-level='3'] {
   padding-left: 12px;
   font-size: 12px;
 }
-.a-toc nav > a:hover {
-  color: #b2551f;
+.a-toc nav > a:hover,
+.a-toc nav > a:focus-visible {
+  color: #9a5226;
 }
 .a-essay-turns {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 32px;
+  gap: 14px;
 }
 .a-toc nav + .a-essay-turns {
-  margin-top: 36px;
-  padding-top: 22px;
-  border-top: 1px solid var(--a-line);
+  margin-top: 26px;
+  padding: 16px 14px;
+  margin-inline: -6px;
+  border-radius: 8px;
+  background: rgba(252, 249, 242, 0.56);
 }
 .a-essay-turns a {
   display: block;
-  color: #2a211b;
-  font-size: 14px;
+  color: #241e18;
+  font-size: 13.5px;
   line-height: 1.55;
+  transition: color var(--a-t-quick);
 }
-.a-essay-turns a:hover {
-  color: #b2551f;
+.a-essay-turns a:hover,
+.a-essay-turns a:focus-visible {
+  color: #9a5226;
 }
 .a-essay-turns small {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin-bottom: 4px;
-  color: #93572d;
+  color: #756758;
   font: 10px/1.4 var(--a-mono);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
+  transition: color var(--a-t-quick);
+}
+.a-essay-turns small svg {
+  color: #c45420;
+}
+.a-essay-turns a:hover small,
+.a-essay-turns a:focus-visible small {
+  color: #c45420;
 }
 .a-prose {
   min-width: 0;
   font: 400 18px/2.05 var(--a-text);
-  color: #2e241d;
+  color: #382f27;
   overflow-wrap: anywhere;
 }
 .a-prose > p {
-  margin: 0 0 1.6em;
+  margin: 0 0 1.65em;
 }
 .a-prose h1 {
-  font-size: 34px;
-  line-height: 1.6;
-  margin: 40px 0 24px;
+  font-size: 36px;
+  line-height: 1.45;
+  color: #241e18;
+  margin: 44px 0 24px;
 }
 .a-prose h2 {
-  font: 600 28px/1.55 var(--a-cn);
-  letter-spacing: -0.025em;
-  margin: 55px 0 24px;
-  scroll-margin-top: 110px;
+  font: 700 28px/1.45 var(--a-serif);
+  letter-spacing: -0.01em;
+  color: #241e18;
+  margin: 60px 0 22px;
+  scroll-margin-top: 108px;
 }
 .a-prose h3 {
-  font: 600 22px/1.65 var(--a-cn);
-  margin: 40px 0 20px;
-  scroll-margin-top: 110px;
+  font: 700 22px/1.55 var(--a-serif);
+  color: #241e18;
+  margin: 42px 0 18px;
+  scroll-margin-top: 108px;
 }
 .a-prose h4 {
-  font: 600 19px/1.6 var(--a-cn);
-  margin: 30px 0 15px;
+  font: 700 18.5px/1.6 var(--a-serif);
+  color: #241e18;
+  margin: 30px 0 14px;
 }
 .a-prose ul,
 .a-prose ol {
@@ -146,24 +177,34 @@
 .a-prose li > p {
   margin: 10px 0;
 }
+/* tonal paper wash replaces the left accent bar */
 .a-prose blockquote {
-  margin: 35px 0;
-  padding: 10px 0 10px 25px;
-  border-left: 2px solid var(--a-pigment);
-  color: #4a5c62;
-  font-size: 19px;
+  margin: 34px 0;
+  padding: 20px 26px;
+  border-radius: 10px;
+  background: rgba(228, 218, 200, 0.42);
+  color: #463a30;
+  font-size: 17.5px;
+  line-height: 1.95;
+}
+.a-prose blockquote > p:last-child {
+  margin-bottom: 0;
 }
 /* Fiction sections are numbers, not essay titles; verse sits closer to the prose. */
 .a-prose.is-fiction > p {
   margin-bottom: 1.15em;
 }
 .a-prose.is-fiction h2 {
-  font: 600 15px/1.4 var(--a-cn);
+  font: 600 15px/1.4 var(--a-serif);
   letter-spacing: 0.22em;
-  margin: 52px 0 22px;
+  color: #756758;
+  margin: 56px 0 22px;
 }
 .a-prose.is-fiction blockquote {
-  margin: 1.15em 0;
+  margin: 1.2em 0;
+  padding: 12px 22px;
+  background: rgba(228, 218, 200, 0.24);
+  border-radius: 8px;
   font-size: 17px;
   font-style: italic;
 }
@@ -175,72 +216,101 @@
 }
 .a-prose a {
   text-decoration: underline;
+  text-decoration-color: rgba(154, 82, 38, 0.38);
   text-underline-offset: 4px;
-  color: #a4481b;
+  color: #9a5226;
+  transition: color var(--a-t-quick), text-decoration-color var(--a-t-quick);
+}
+.a-prose a:hover {
+  color: #c45420;
+  text-decoration-color: currentColor;
 }
 .a-prose strong {
   font-weight: 700;
+  color: #241e18;
 }
 .a-prose img {
   width: auto;
   height: auto;
-  margin: 35px auto;
+  margin: 36px auto;
   max-height: 900px;
-  border: 1px solid var(--a-line);
+  border-radius: 6px;
+  box-shadow: 0 14px 34px -18px rgba(48, 36, 22, 0.22);
 }
+/* quiet typographic pause instead of a horizontal rule */
 .a-prose hr {
   border: 0;
-  border-top: 1px solid var(--a-line);
-  margin: 45px 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(154, 82, 38, 0.38);
+  margin: 50px auto;
 }
 .a-prose code {
-  font:
-  12px/1.8 ui-monospace,
-  monospace;
-  background: #e8dfd0;
-  padding: 2px 5px;
-  border-radius: 3px;
+  font: 0.8em/1.65 var(--a-mono);
+  background: rgba(168, 144, 114, 0.16);
+  color: #5c3218;
+  padding: 2px 6px;
+  border-radius: 4px;
 }
 .a-prose pre {
-  background: var(--a-night);
-  color: #e5dfd0;
-  padding: 20px 23px;
+  background: #231d18;
+  color: #efe7da;
+  padding: 22px 26px;
   overflow-x: auto;
-  border-radius: 3px;
+  border-radius: 10px;
   max-width: 100%;
-  margin: 25px 0;
+  margin: 28px 0;
   white-space: pre;
 }
 .a-prose pre code {
-  font:
-  12px/1.85 ui-monospace,
-  monospace;
+  font: 12.5px/1.85 var(--a-mono);
   background: none;
   padding: 0;
   color: inherit;
+  border-radius: 0;
+}
+.a-prose .katex {
+  color: #241e18;
 }
 .a-prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 5px 0;
-  font-size: 0.92em;
+  padding: 8px 0;
+  margin: 24px 0;
+  font-size: 0.94em;
 }
+.a-table-wrap {
+  overflow-x: auto;
+  margin: 30px 0;
+  border-radius: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+/* table legibility through tonal header and subtle zebra banding rather than heavy rules */
 .a-prose table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 13px;
-  line-height: 1.85;
+  font-size: 14px;
+  line-height: 1.8;
 }
 .a-prose th,
 .a-prose td {
-  padding: 13px;
-  border-bottom: 1px solid var(--a-line);
-  min-width: 110px;
+  padding: 13px 16px;
+  min-width: 100px;
   text-align: left;
+  vertical-align: top;
 }
 .a-prose th {
   font-family: var(--a-text);
-  font-weight: 500;
+  font-weight: 700;
+  color: #241e18;
+  background: rgba(228, 218, 200, 0.62);
+}
+.a-prose tbody tr:nth-child(odd) td {
+  background: rgba(252, 249, 242, 0.45);
+}
+.a-prose tbody tr:nth-child(even) td {
+  background: rgba(228, 218, 200, 0.24);
 }
 /* The experiments keep their original functionality in a new spatial frame. */
 .a-not-found {

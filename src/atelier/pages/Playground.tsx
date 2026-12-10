@@ -13,16 +13,16 @@ export default function Playground() {
       <header className="a-elsewhere-hero">
         <Art name="construction" eager intensity="quiet" />
         <h1 data-rise>{w('其他尝试', 'Other experiments')}</h1>
-        <p data-fade="0.2">{w('一些没有继续做下去的尝试。', 'A few things I tried and did not carry further.')}</p>
+        <p data-fade="0.2">{w('做过但没继续往下推的一些小东西。', 'Small things I tried out and later set aside.')}</p>
       </header>
       <section id="veggie" className="a-experiment is-veggie">
         <div className="a-experiment-copy">
           <Caption>Vegetarian-card</Caption>
-          <h2>{w('从一张素食卡片开始。', 'It began with a recipe card.')}</h2>
+          <h2>{w('素食菜谱卡片', 'Vegetarian recipe cards')}</h2>
           <p>
             {w(
-              '一次围绕素食菜谱卡的早期产品尝试。保留它，不是为了凑作品数量，而是记住自己从哪里开始。',
-              'An early product experiment around vegetarian recipe cards. Kept not to fill a portfolio, but to remember where the work began.',
+              '很早之前试着做的素食菜谱卡小原型。留在这里挺好，算是个早期的练手记录。',
+              'An early prototype I built around vegetarian recipe cards. Kept it around as a record of my earliest experiments.',
             )}
           </p>
         </div>
@@ -30,7 +30,7 @@ export default function Playground() {
           <Suspense
             fallback={
               <p className="a-micro">
-                {w('正在摆出卡片……', 'Laying out the cards…')}
+                {w('加载卡片中……', 'Loading cards…')}
               </p>
             }
           >
@@ -39,11 +39,11 @@ export default function Playground() {
         </div>
       </section>
       <NextProject
-        name={w('关于', 'About')}
-        to="/about"
+        name={w('旧址', 'Former sites')}
+        to="/former"
         note={w(
-          '这些尝试背后，是同一个人和一些没变的问题。',
-          'Behind these experiments: the same person, and questions that have not changed.',
+          '这个主页之前的五个版本，都从 git 里找回来留了档。',
+          'The five earlier versions of this homepage, restored from git.',
         )}
       />
     </div>

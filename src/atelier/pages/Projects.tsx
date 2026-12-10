@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight } from 'lucide-react'
 import { useWords } from '../hooks'
@@ -13,15 +13,40 @@ export default function Projects() {
   const w = useWords()
   const [shown, setShown] = useState<number | null>(null)
   const [visited, setVisited] = useState<number[]>([])
+  const [revealed, setRevealed] = useState<number | null>(null)
+
   const show = (index: number) => {
     setShown(index)
-    setVisited((seen) => seen.includes(index) ? seen : [...seen, index])
+    setVisited((seen) => (seen.includes(index) ? seen : [...seen, index]))
   }
+
+  const clear = () => {
+    setShown(null)
+    setRevealed(null)
+  }
+
+  // Defer `data-on` until after a freshly mounted artwork paints at opacity 0
+  // so the first hover cross-dissolves smoothly instead of popping in.
+  useEffect(() => {
+    if (shown === null) return
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        setRevealed(shown)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [shown])
+
+  const mood = shown !== null ? projects[shown]?.to : undefined
   return (
-    <div className="a-index">
+    <div className="a-index" data-mood={mood}>
       <div className="a-index-art" aria-hidden="true">
         {projects.map((p, i) => (
-          <div key={p.to} data-on={shown === i ? '' : undefined}>
+          <div key={p.to} data-on={revealed === i ? '' : undefined}>
             {visited.includes(i) && ('image' in p ? (
               <img className="a-art a-index-picture" src={p.image} alt="" draggable={false} />
             ) : (
@@ -34,20 +59,23 @@ export default function Projects() {
         <h1 data-rise>{w('项目', 'Projects')}</h1>
         <p data-fade="0.2">
           {w(
-            '我正在做和做过的几件事。大多和 AI agent 有关。',
-            'Things I am making, or have made. Most of them are about AI agents.',
+            '手头在做和之前折腾过的几个项目，大多和 AI agent 有关。',
+            'Projects I’m working on and a few I’ve built before—mostly around AI agents.',
           )}
         </p>
       </header>
-      <ol className="a-index-list">
+      <ol className="a-index-list" onPointerLeave={clear}>
         {projects.map((p, i) => (
           <li key={p.to} data-fade={i * 0.08}>
             <Link
               to={p.to}
               onPointerEnter={() => show(i)}
-              onPointerLeave={() => setShown(null)}
               onFocus={() => show(i)}
-              onBlur={() => setShown(null)}
+              onBlur={(e) => {
+                if (!e.currentTarget.closest('.a-index-list')?.contains(e.relatedTarget as Node | null)) {
+                  clear()
+                }
+              }}
             >
               <strong>{p.name}</strong>
               <span className="a-index-kind">{w(...p.kind)}</span>

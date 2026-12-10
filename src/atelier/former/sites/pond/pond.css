@@ -1,0 +1,576 @@
+/* Era IV (5f03bc1, 2026-10-12): Five-Hour Pinned Pond Homepage — scoped strictly to .a-former-era-pond */
+.a-former-era-pond {
+  --a-paper: #f3eee3;
+  --a-paper-light: #fbf7ef;
+  --a-ink: #192f39;
+  --a-muted: #65716f;
+  --a-pigment: #2f6274;
+  --a-gold: #bca16c;
+  --a-line: rgba(39, 54, 56, 0.2);
+  --a-night: #132733;
+  --a-ochre: #c89a4f;
+  --a-sienna: #a4623c;
+  --a-serif: 'Cormorant Garamond', 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --a-cn: 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --a-text: 'LXGW WenKai', 'Noto Sans SC', system-ui, sans-serif;
+  --a-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  background: var(--a-paper);
+  color: var(--a-ink);
+  min-height: 100vh;
+}
+
+.a-former-era-pond .a-nav,
+.a-former-era-pond[data-tone='night'] .a-nav {
+  background: linear-gradient(rgba(243, 238, 227, 0.86), rgba(243, 238, 227, 0));
+  border-bottom-width: 0;
+  backdrop-filter: none;
+  transition: color 0.6s var(--a-ease);
+}
+
+.a-former-era-pond[data-tone='night'] .a-nav {
+  background: linear-gradient(rgba(12, 22, 32, 0.86), rgba(12, 22, 32, 0));
+  color: #ece4d2;
+}
+
+.a-former-era-pond .a-home {
+  position: relative;
+  transition: color 0.6s var(--a-ease);
+}
+
+.a-former-era-pond[data-tone='night'] .a-home {
+  color: #ece4d2;
+}
+
+.a-former-era-pond .a-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.a-former-era-pond .a-stage-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  mix-blend-mode: normal;
+}
+
+.a-former-era-pond .a-stage-veil,
+.a-former-era-pond .a-stage-veil::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--a-ease);
+}
+
+.a-former-era-pond .a-stage-veil {
+  background:
+    linear-gradient(90deg, rgba(243, 238, 227, 0.78), rgba(243, 238, 227, 0.4) 40%, transparent 66%),
+    linear-gradient(180deg, rgba(243, 238, 227, 0.5), transparent 16%);
+}
+
+.a-former-era-pond .a-stage-veil::before {
+  content: '';
+  opacity: 0;
+  background:
+    linear-gradient(90deg, rgba(10, 20, 30, 0.72), rgba(10, 20, 30, 0.34) 42%, transparent 68%),
+    linear-gradient(180deg, rgba(10, 20, 30, 0.5), transparent 16%);
+}
+
+.a-former-era-pond[data-tone='night'] .a-stage-veil {
+  background: none;
+}
+
+.a-former-era-pond[data-tone='night'] .a-stage-veil::before {
+  opacity: 1;
+}
+
+.a-former-era-pond .a-chapter {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 104px 7.5vw 72px;
+  will-change: opacity, transform, filter;
+  pointer-events: none;
+}
+
+.a-former-era-pond .a-chapter[data-active] > * {
+  pointer-events: auto;
+}
+
+.a-former-era-pond .a-chapter-copy {
+  max-width: 540px;
+}
+
+.a-former-era-pond .a-chapter-copy > p:not(.a-caption) {
+  font-size: 14.5px;
+  line-height: 2;
+  max-width: 430px;
+  margin-top: 20px;
+}
+
+.a-former-era-pond .a-chapter-copy .a-link {
+  margin-top: 22px;
+}
+
+.a-former-era-pond .a-chapter h1 {
+  font-family: var(--a-cn);
+  font-size: clamp(44px, 5.5vw, 86px);
+  font-weight: 400;
+  line-height: 1.36;
+  letter-spacing: 0.01em;
+  margin: 27px 0 4px;
+}
+
+.a-former-era-pond .a-chapter h1 em,
+.a-former-era-pond .a-chapter-question h2 em,
+.a-former-era-pond .a-notes-panel h2 em {
+  font-style: normal;
+  color: var(--a-pigment);
+}
+
+.a-former-era-pond .a-chapter-question {
+  align-items: flex-start;
+}
+
+.a-former-era-pond .a-chapter-question .a-chapter-copy {
+  margin-left: 6vw;
+}
+
+.a-former-era-pond .a-chapter-question h2 {
+  font-family: var(--a-cn);
+  font-size: clamp(30px, 3.9vw, 58px);
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  margin-top: 34px;
+}
+
+.a-former-era-pond .a-threads {
+  list-style: none;
+  padding: 0;
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--a-line);
+}
+
+.a-former-era-pond .a-threads a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 14px 4px 0;
+  transition:
+    color 0.3s,
+    transform 0.4s var(--a-ease);
+}
+
+.a-former-era-pond .a-threads span {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--a-muted);
+}
+
+.a-former-era-pond .a-threads em {
+  font: italic 26px/1.2 var(--a-serif);
+}
+
+.a-former-era-pond .a-threads a:hover {
+  color: var(--a-pigment);
+  transform: translateY(-2px);
+}
+
+.a-former-era-pond .a-chapter-name {
+  font-size: clamp(96px, 13vw, 190px);
+  line-height: 0.85;
+  letter-spacing: -0.06em;
+  font-weight: 400;
+  margin-top: 28px;
+}
+
+.a-former-era-pond .a-chapter-name a {
+  display: inline-flex;
+  gap: 24px;
+  align-items: baseline;
+}
+
+.a-former-era-pond .a-chapter-name svg {
+  width: 36px;
+  height: 36px;
+}
+
+.a-former-era-pond .a-chapter-copy > h3 {
+  font-family: var(--a-cn);
+  font-size: clamp(22px, 2.6vw, 34px);
+  line-height: 1.5;
+  font-weight: 400;
+  margin-top: 26px;
+}
+
+.a-former-era-pond .a-chapter-night h3 {
+  color: #d3b98a;
+}
+
+.a-former-era-pond .a-chapter-night .a-link {
+  color: #ddc796;
+}
+
+.a-former-era-pond .a-chapter-dawn .a-chapter-copy {
+  margin-left: 4vw;
+}
+
+.a-former-era-pond .a-notes-panel {
+  position: relative;
+  isolation: isolate;
+  max-width: 640px;
+  padding: 44px 46px 40px;
+}
+
+.a-former-era-pond .a-wash {
+  position: absolute;
+  top: -110px;
+  left: -110px;
+  width: calc(100% + 220px);
+  height: calc(100% + 220px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.a-former-era-pond .a-notes-panel h2 {
+  font-size: clamp(64px, 8vw, 118px);
+  line-height: 0.86;
+  letter-spacing: -0.065em;
+  margin-top: 28px;
+}
+
+.a-former-era-pond .a-note-list {
+  margin-top: 26px;
+  border-top: 1px solid var(--a-line);
+}
+
+.a-former-era-pond .a-note-list a {
+  display: grid;
+  grid-template-columns: 1fr 22px;
+  gap: 4px 10px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--a-line);
+  transition: color 0.3s;
+}
+
+.a-former-era-pond .a-note-list a:hover {
+  color: var(--a-pigment);
+}
+
+.a-former-era-pond .a-note-list time {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  color: var(--a-muted);
+  letter-spacing: 0.06em;
+}
+
+.a-former-era-pond .a-note-list span {
+  font: 400 18px/1.6 var(--a-text);
+  letter-spacing: -0.02em;
+}
+
+.a-former-era-pond .a-scroll-cue {
+  position: absolute;
+  left: 7.5vw;
+  bottom: 34px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+.a-former-era-pond .a-chapter-elsewhere {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5vw;
+  padding-right: 17vw;
+}
+
+.a-former-era-pond .a-chapter-elsewhere .a-chapter-copy {
+  max-width: 440px;
+}
+
+.a-former-era-pond .a-chapter-elsewhere .a-chapter-name em {
+  font-style: italic;
+  color: var(--a-pigment);
+}
+
+.a-former-era-pond .a-handwritten {
+  font-family: var(--a-serif);
+  font-style: italic;
+  font-size: clamp(34px, 4.2vw, 56px);
+  color: var(--a-pigment);
+  line-height: 1.1;
+}
+
+.a-former-era-pond .a-chapter-elsewhere .a-handwritten {
+  display: block;
+  margin-top: 14px;
+  transform: rotate(-4deg);
+}
+
+.a-former-era-pond .a-postcards {
+  position: relative;
+  display: grid;
+  gap: 26px;
+  width: min(380px, 34vw);
+  filter: drop-shadow(0 18px 28px rgba(20, 14, 30, 0.35));
+}
+
+.a-former-era-pond .a-postcard {
+  --perf:
+    linear-gradient(#000 0 0) center / calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle, transparent 4px, #000 4.5px) -7px -7px / 14px 14px;
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 24px 26px 22px;
+  background: var(--a-paper-light);
+  color: var(--a-ink);
+  -webkit-mask: var(--perf);
+  mask: var(--perf);
+  transform: rotate(-2.5deg);
+  transition: transform 0.6s var(--a-ease);
+}
+
+.a-former-era-pond .a-postcard.is-veggie {
+  margin-left: 12%;
+  transform: rotate(2deg);
+}
+
+.a-former-era-pond .a-postcard:hover,
+.a-former-era-pond .a-postcard:focus-visible {
+  transform: rotate(0deg) translateY(-6px);
+}
+
+.a-former-era-pond .a-postcard small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--a-muted);
+}
+
+.a-former-era-pond .a-postcard strong {
+  font-family: var(--a-serif);
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 500;
+}
+
+.a-former-era-pond .a-postcard em {
+  font-family: var(--a-cn);
+  font-style: normal;
+  font-size: 15px;
+}
+
+.a-former-era-pond .a-postcard span {
+  font-size: 12px;
+  color: var(--a-muted);
+}
+
+.a-former-era-pond .a-postcard i {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  padding: 4px 8px;
+  border: 1.5px solid var(--a-sienna);
+  color: var(--a-sienna);
+  font: 600 9px/1 var(--a-text);
+  font-style: normal;
+  letter-spacing: 0.16em;
+  transform: rotate(8deg);
+  opacity: 0.8;
+}
+
+.a-former-era-pond .a-hours {
+  position: absolute;
+  right: 3vw;
+  top: 50%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  transform: translateY(-50%);
+}
+
+.a-former-era-pond .a-hours button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  opacity: 0.55;
+  transition: opacity 0.3s;
+  cursor: pointer;
+}
+
+.a-former-era-pond .a-hours button::after {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: currentColor;
+  transition: width 0.5s var(--a-ease);
+}
+
+.a-former-era-pond .a-hours button:hover,
+.a-former-era-pond .a-hours button[aria-current] {
+  opacity: 1;
+}
+
+.a-former-era-pond .a-hours button[aria-current]::after {
+  width: 34px;
+}
+
+.a-former-era-pond .a-snap {
+  height: 100svh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+html.a-snapping {
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: 0;
+}
+
+html.a-snapping .a-former-era-pond .a-footer {
+  scroll-snap-align: end;
+}
+
+/* Rain-on-water square opening overture */
+.a-former-era-pond .a-overture {
+  position: fixed;
+  cursor: pointer;
+  inset: 0;
+  z-index: 80;
+  background: var(--a-paper);
+  transition: opacity 0.9s var(--a-ease);
+}
+
+.a-former-era-pond .a-overture[data-stage='leave'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.a-former-era-pond .a-overture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.a-former-era-pond .a-overture p {
+  position: absolute;
+  left: 50%;
+  bottom: 9vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  transform: translateX(-50%);
+  font: 400 15px/1.6 var(--a-cn);
+  letter-spacing: 0.12em;
+  color: #34474f;
+  white-space: nowrap;
+  transition: opacity 0.8s var(--a-ease);
+}
+
+.a-former-era-pond .a-overture p span {
+  font: italic 22px/1.2 var(--a-serif);
+  letter-spacing: 0;
+}
+
+.a-former-era-pond .a-overture p small {
+  font: 10px/1 var(--a-text);
+  letter-spacing: 0.18em;
+  opacity: 0.6;
+}
+
+.a-former-era-pond .a-overture:not([data-stage='rest']) p {
+  opacity: 0;
+}
+
+.a-former-pond-replay {
+  position: absolute;
+  right: 3vw;
+  bottom: 34px;
+  z-index: 3;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 2px 0;
+  font: 400 11px / 1.4 var(--a-mono);
+  letter-spacing: 0.06em;
+  color: inherit;
+  opacity: 0.62;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.a-former-pond-replay:hover {
+  opacity: 1;
+}
+
+@media (max-width: 850px) {
+  .a-former-era-pond .a-chapter {
+    padding: 88px 7% 64px;
+  }
+  .a-former-era-pond .a-chapter-elsewhere {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    padding-right: 7%;
+  }
+  .a-former-era-pond .a-postcards {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .a-former-era-pond .a-postcard.is-veggie {
+    margin: 18px 0 0;
+  }
+  .a-former-era-pond .a-hours {
+    top: auto;
+    right: 50%;
+    bottom: 14px;
+    flex-direction: row;
+    gap: 6px;
+    transform: translateX(50%);
+  }
+  .a-former-era-pond .a-hours span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .a-former-era-pond .a-chapter-question .a-chapter-copy,
+  .a-former-era-pond .a-chapter-dawn .a-chapter-copy {
+    margin-left: 0;
+  }
+}

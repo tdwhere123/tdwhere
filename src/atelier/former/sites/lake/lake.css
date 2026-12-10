@@ -1,0 +1,374 @@
+/* Era V (2c68f51, 2026-10-23): Aerator & Coot Lake Overture + 4-Door Homepage — scoped strictly to .a-former-era-lake */
+.a-former-era-lake {
+  --a-paper: #f3eee3;
+  --a-ink: #192f39;
+  --a-cn: 'LXGW WenKai', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --a-serif: 'Cormorant Garamond', 'LXGW WenKai', 'Noto Serif SC', serif;
+  --a-mono: 'DM Mono', monospace;
+  --a-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #3b4c74;
+  color: #efe8d8;
+}
+
+.a-former-era-lake .a-nav {
+  background: none;
+  border-bottom-width: 0;
+  backdrop-filter: none;
+  color: #efe8d8;
+  text-shadow:
+    0 1px 10px rgba(16, 24, 46, 0.85),
+    0 0 2px rgba(16, 24, 46, 0.6);
+}
+
+.a-former-era-lake .a-brand,
+.a-former-era-lake .a-nav-note {
+  visibility: hidden;
+}
+
+.a-former-era-lake main {
+  position: relative;
+  z-index: 1;
+  padding-top: 0;
+  pointer-events: none;
+}
+
+.a-former-era-lake .a-home {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  color: #efe8d8;
+  pointer-events: none;
+}
+
+.a-former-era-lake .a-home a,
+.a-former-era-lake .a-home button {
+  pointer-events: auto;
+}
+
+.a-former-era-lake .a-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #3b4c74;
+}
+
+.a-former-era-lake .a-frame .a-still {
+  filter: brightness(var(--a-home-exposure, 1));
+}
+
+.a-former-era-lake .a-frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: normal;
+  transition: opacity 0.45s;
+}
+
+.a-former-era-lake .a-frame-haze {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 60% 55% at 74% 30%, rgba(255, 240, 206, 0.08), transparent 70%);
+}
+
+.a-former-era-lake .a-frame-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 90% 85% at 58% 42%, transparent 45%, rgba(10, 14, 30, 0.58) 100%),
+    radial-gradient(ellipse 42% 20% at 84% 0%, rgba(19, 28, 52, 0.4), transparent),
+    linear-gradient(180deg, rgba(10, 16, 32, 0.46), transparent 18%),
+    linear-gradient(0deg, rgba(9, 15, 30, 0.72), rgba(16, 24, 46, 0.18) 34%, transparent 54%);
+}
+
+.a-former-era-lake .a-frame-veil::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  opacity: 0.14;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  animation: former-lake-grain 1.2s steps(4) infinite;
+}
+
+@keyframes former-lake-grain {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-3%, 2%); }
+  50% { transform: translate(2%, -4%); }
+  75% { transform: translate(-4%, -1%); }
+  100% { transform: translate(0, 0); }
+}
+
+.a-former-era-lake .a-home .a-signature {
+  position: absolute;
+  left: 6vw;
+  bottom: calc(14vh + 48px);
+  display: flex;
+  align-items: baseline;
+  gap: 0.32em;
+  font-family: var(--a-cn);
+  font-size: clamp(64px, 9.5vw, 148px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 30px rgba(4, 8, 12, 0.35);
+  pointer-events: none;
+}
+
+.a-former-era-lake .a-signature span {
+  font-family: var(--a-serif);
+  font-style: italic;
+  font-size: 0.34em;
+  letter-spacing: -0.02em;
+  opacity: 0.86;
+}
+
+.a-former-era-lake .a-doors {
+  position: absolute;
+  left: 6vw;
+  right: 6vw;
+  bottom: 6vh;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid rgba(239, 232, 216, 0.28);
+}
+
+.a-former-era-lake .a-doors a {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px 12px 6px 0;
+  color: inherit;
+  transition: color 0.3s;
+}
+
+.a-former-era-lake .a-doors a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 100%;
+  height: 1px;
+  background: #f4e3b8;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--a-ease);
+}
+
+.a-former-era-lake .a-doors a:hover,
+.a-former-era-lake .a-doors a:focus-visible {
+  color: #f6e7c2;
+}
+
+.a-former-era-lake .a-doors a:hover::before,
+.a-former-era-lake .a-doors a:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.a-former-era-lake .a-doors small {
+  font: 400 10px/1 var(--a-mono);
+  letter-spacing: 0.08em;
+  opacity: 0.62;
+}
+
+.a-former-era-lake .a-doors span {
+  font: 400 clamp(20px, 1.9vw, 27px)/1.2 var(--a-cn);
+  letter-spacing: 0.04em;
+}
+
+.a-former-era-lake .a-weather {
+  position: absolute;
+  right: 6vw;
+  bottom: calc(14vh + 56px);
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 15px/1.4 var(--a-cn);
+  letter-spacing: 0.1em;
+  opacity: 0.95;
+  text-shadow: 0 1px 14px rgba(8, 27, 39, 0.7);
+  transition: opacity 0.3s;
+  cursor: pointer;
+}
+
+.a-former-era-lake .a-weather small {
+  font: 400 10px/1 var(--a-mono);
+  letter-spacing: 0.18em;
+  opacity: 0.6;
+}
+
+.a-former-era-lake .a-weather:hover,
+.a-former-era-lake .a-weather:focus-visible {
+  opacity: 1;
+}
+
+.a-former-era-lake .a-weather:disabled {
+  cursor: default;
+}
+
+.a-former-era-lake .a-overture {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  color: #2c3a40;
+  transition:
+    opacity 0.9s var(--a-ease),
+    color 2s;
+}
+
+.a-former-era-lake .a-overture[data-dark] {
+  color: #e6e2d8;
+}
+
+.a-former-era-lake .a-overture[data-stage='leave'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.a-former-era-lake .a-overture canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.a-former-era-lake .a-overture-foot {
+  position: absolute;
+  left: 50%;
+  bottom: 8vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  transition: opacity 0.8s var(--a-ease);
+}
+
+.a-former-era-lake .a-overture-foot p {
+  font: 400 15px/1.6 var(--a-cn);
+  letter-spacing: 0.12em;
+}
+
+.a-former-era-lake .a-overture-foot button {
+  position: relative;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 11px/1.6 var(--a-mono);
+  letter-spacing: 0.24em;
+  cursor: pointer;
+}
+
+.a-former-era-lake .a-overture-foot button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0.3);
+  transition: transform 0.5s var(--a-ease);
+}
+
+.a-former-era-lake .a-overture-foot button:hover::after,
+.a-former-era-lake .a-overture-foot button:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.a-former-era-lake .a-overture-foot small {
+  font: 400 9px/1 var(--a-mono);
+  letter-spacing: 0.2em;
+  opacity: 0.5;
+}
+
+.a-former-era-lake .a-overture:not([data-stage='rest']) .a-overture-foot {
+  opacity: 0;
+}
+
+.a-former-era-lake .a-pond-keyboard button,
+.a-former-era-lake .a-pond-feedback {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.a-former-era-lake .a-pond-keyboard button:focus-visible {
+  left: 50%;
+  bottom: calc(8vh + 130px);
+  transform: translateX(-50%);
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  max-width: 90vw;
+  margin: 0;
+  padding: 8px;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  background: none;
+  color: inherit;
+  font: 400 11px/1.6 var(--a-mono);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.a-former-era-lake .a-overture:not([data-stage='rest']) .a-pond-keyboard {
+  visibility: hidden;
+}
+
+@media (max-width: 850px) {
+  .a-former-era-lake .a-home .a-signature {
+    left: 7%;
+    bottom: calc(6vh + 128px);
+    flex-direction: column;
+    gap: 6px;
+    font-size: clamp(64px, 20vw, 110px);
+  }
+  .a-former-era-lake .a-signature span {
+    font-size: 0.4em;
+  }
+  .a-former-era-lake .a-doors {
+    left: 7%;
+    right: 7%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .a-former-era-lake .a-weather {
+    right: auto;
+    left: 7%;
+    top: 96px;
+    bottom: auto;
+    justify-items: start;
+  }
+  .a-former-era-lake .a-doors a {
+    padding: 14px 10px 10px 0;
+    border-bottom: 1px solid rgba(239, 232, 216, 0.16);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a-former-era-lake .a-frame-veil::after {
+    animation: none;
+  }
+}

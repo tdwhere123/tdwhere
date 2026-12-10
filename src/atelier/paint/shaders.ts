@@ -121,8 +121,9 @@ uniform float uHorizon;
 // 0..1: how much of the painting has been laid on the paper, stroke by stroke
 uniform float uReveal;
 uniform vec3 uPaper;
-// 0..1: how far under the surface the view has sunk
+// 0..1: how far into the painting the camera has zoomed / dived
 uniform float uDepth;
+uniform vec2 uPan;
 // scroll velocity, dragging the wet paint along with the page
 uniform float uSmear;
 in vec2 vUv;
@@ -173,18 +174,37 @@ void main() {
     float streak = 0.55 + 0.45 * vnoise(vec2(vUv.x * 90.0, 1.0)) * vnoise(vec2(vUv.x * 13.0, 4.0));
     pv.y -= uSmear * streak * 0.05;
   }
+  float zEase = smoothstep(0.0, 1.0, uDepth);
+  if (zEase > 0.0005) {
+    // Spatial 2D camera zoom-in flight into the oil painting: glides across the breaking wave,
+    // cobalt swell and sunlit reef while foreground water & thick impasto ridges open faster.
+    vec2 baseUv = pv * uScale + uOffset;
+    float nearDepth = uFlow > 0.5 ? clamp((uHorizon - baseUv.y) / max(uHorizon, 0.1), 0.0, 1.0) : 0.42;
+    float relDepth = uHasRelief > 0.5 ? texture(uRelief, clamp(baseUv, vec2(0.002), vec2(0.998))).r : 0.42;
+    float baseZoom = 1.0 + zEase * 1.72;
+    float localZoom = baseZoom * (1.0 + zEase * (nearDepth * 0.17 + (relDepth - 0.42) * 0.06));
+    vec2 rawFocus = vec2(
+      0.5 + sin(zEase * 4.1) * 0.135 + uPan.x * 0.12 * zEase,
+      0.5 - zEase * 0.075 + cos(zEase * 3.0) * 0.045 + uPan.y * 0.10 * zEase
+    );
+    vec2 margin = vec2(min(0.496, 0.5 / baseZoom + 0.004));
+    vec2 focus = clamp(rawFocus, margin, 1.0 - margin);
+    pv = (pv - focus) / localZoom + focus;
+  }
   vec2 uv = (pv - f.xy) * uScale + uOffset;
   // below the horizon the water moves: small chop running toward the viewer, compressed with distance
   float sea = 0.0, near = 0.0;
   if (uFlow > 0.5) {
     sea = smoothstep(uHorizon + 0.005, uHorizon - 0.03, uv.y);
     near = clamp((uHorizon - uv.y) / max(uHorizon, 0.1), 0.0, 1.0);
-    vec2 q = vec2(uv.x * 3.2, uv.y * 10.0 / (0.22 + near));
-    float w1 = vnoise(q + vec2(uTime * 0.12, uTime * 0.42)) - 0.5;
-    float w2 = vnoise(q * 2.3 + vec2(-uTime * 0.2, uTime * 0.7)) - 0.5;
-    float swell = sin(uv.y * 34.0 / (0.3 + near) - uTime * 1.1 + vnoise(vec2(uv.x * 2.0, 0.0)) * 3.0);
-    float under = 1.0 + uDepth * 3.0;
-    uv += vec2(w1 * 0.0035, (w1 + w2 * 0.6) * 0.005 + swell * 0.0016) * sea * (0.35 + near) * under;
+    if (uFlow > 0.5) {
+      vec2 q = vec2(uv.x * 3.2, uv.y * 10.0 / (0.22 + near));
+      float w1 = vnoise(q + vec2(uTime * 0.12, uTime * 0.42)) - 0.5;
+      float w2 = vnoise(q * 2.3 + vec2(-uTime * 0.2, uTime * 0.7)) - 0.5;
+      float swell = sin(uv.y * 34.0 / (0.3 + near) - uTime * 1.1 + vnoise(vec2(uv.x * 2.0, 0.0)) * 3.0);
+      float under = 1.0 + uDepth * 1.35;
+      uv += vec2(w1 * 0.0035, (w1 + w2 * 0.6) * 0.005 + swell * 0.0016) * sea * (0.35 + near) * under;
+    }
   }
   vec2 p = vec2(vUv.x * uAspect, vUv.y);
   vec3 col;
@@ -211,6 +231,23 @@ void main() {
     // the stirred surface: the displaced picture's own relief, and the field's wave fronts
     float warped = lum(img(uv, 1.0)) * 0.75 * stirred + push * 6.0 + pile * hc * 0.4;
     dH += vec2(dFdx(warped), dFdy(warped)) * uImpasto * 4.0 * (uRes.y / 800.0);
+    if (zEase > 0.001) {
+      // Zooming closer reveals painting-locked hog-bristle hair furrows & woven linen canvas tooth
+      vec2 tang = normalize(vec2(-dH.y, dH.x) + vec2(0.08, 0.015));
+      vec2 bitang = vec2(-tang.y, tang.x);
+      vec2 paintCoord = vec2(uv.x * 1.5, uv.y);
+      float along = dot(paintCoord, tang);
+      float across = dot(paintCoord, bitang);
+      float hairWarp = vnoise(vec2(along * 42.0, across * 14.0)) * 2.2;
+      float bristleHair = sin(across * 660.0 + hairWarp) * 0.62 + sin(across * 1280.0 - hairWarp * 1.3) * 0.38;
+      float thinPaint = 1.0 - smoothstep(0.22, 0.74, hc);
+      float linenX = sin(paintCoord.x * 1160.0);
+      float linenY = sin(paintCoord.y * 1160.0);
+      vec2 microGrad =
+        bitang * bristleHair * (0.26 + 0.74 * hc) * 0.54 +
+        vec2(cos(paintCoord.x * 1160.0) * linenY, cos(paintCoord.y * 1160.0) * linenX) * thinPaint * 0.28;
+      dH += microGrad * uImpasto * zEase;
+    }
     vec3 N = normalize(vec3(-dH, 1.0));
     vec3 L = normalize(vec3(uLight, 0.9));
     float wet = clamp(push * 14.0 + f.z * 0.35 + pile * 0.8, 0.0, 1.0);
@@ -229,7 +266,7 @@ void main() {
     // Film, under the paint: the lens wide open at the edges, red-orange halation around the
     // brightest light, and a toe and shoulder. Mip levels stand in for blur, one tap each.
     vec2 rim = abs(vUv - vec2(0.56, 0.5)) * vec2(1.6, 2.0);
-    float soft = smoothstep(0.55, 1.25, length(rim));
+    float soft = smoothstep(0.55, 1.25, length(rim)) * (1.0 - zEase * 0.88);
     col = mix(col, img(uv, 2.6), soft * 0.6);
     vec3 bloom = img(uv, 5.0);
     // halation rings the light: strongest just outside a bright stroke, not on top of it
@@ -343,27 +380,160 @@ void main() {
   col += lip * (0.18 + spec * 0.5);
   col *= uGlaze;
   if (uDepth > 0.001) {
-    // sinking: the surface softens, the light goes ultramarine, and shafts of it reach down
-    vec3 soft = img(uv, 2.5 + uDepth * 2.5);
-    col = mix(col, soft, uDepth * 0.55);
-    col = mix(col, vec3(0.035, 0.07, 0.19) + col * vec3(0.22, 0.32, 0.55), smoothstep(0.0, 1.0, uDepth) * 0.85);
-    float shaft = pow(vnoise(vec2(vUv.x * 7.0 + vUv.y * 2.2, uTime * 0.08)), 3.0)
-      * smoothstep(0.1, 1.0, vUv.y) * (1.0 - uDepth * 0.4);
-    col += vec3(0.32, 0.5, 0.72) * shaft * uDepth * 0.28;
+    // Deep nocturnal Prussian oil glaze as we zoom into the canvas: keeps every zoomed brushstroke crisp
+    float sink = smoothstep(0.0, 0.82, uDepth);
+    vec3 deepOil = vec3(0.024, 0.052, 0.135) + col * vec3(0.32, 0.42, 0.62);
+    col = mix(col, deepOil, sink * 0.72);
+    col += vec3(0.80, 0.88, 0.98) * spec * sink * 0.18;
+    float shaft = pow(vnoise(vec2(vUv.x * 6.0 + vUv.y * 2.0, uTime * 0.07)), 3.0)
+      * smoothstep(0.1, 1.0, vUv.y) * (1.0 - sink * 0.35);
+    col += vec3(0.28, 0.46, 0.68) * shaft * sink * 0.22;
   }
   if (uReveal < 0.999) {
-    // the painting arrives on the paper stroke by stroke: the sky and the headland first,
-    // then the sea from far to near, the light on it last
-    vec2 rd = vec2(1.0, 0.04);
-    vec2 rp = vec2(dot(p, rd), dot(p, vec2(-rd.y, rd.x))) * vec2(9.0, 30.0);
-    rp.x += hash(vec2(floor(rp.y), 2.3)) * 5.0;
-    float due = (1.0 - vUv.y) * 0.5 + hash(floor(rp)) * 0.3 + vnoise(p * 2.0) * 0.2
-      + smoothstep(0.7, 0.92, lum(col)) * 0.12;
-    due = clamp(due * 0.8 + 0.04, 0.03, 0.97);
-    float laid = smoothstep(due - 0.035, due + 0.035, uReveal * 1.08 - 0.04);
-    float fresh = laid * (1.0 - laid) * 4.0;
-    col += fresh * 0.08;
-    col = mix(uPaper, col, laid);
+    // Four-stage oil-painting creation on raw linen/cotton paper:
+    // 1. Charcoal/raw-umber & diluted-cobalt sketch underdrawing (0.00 -> 0.32)
+    // 2. Broad gestural turpentine underwash / blocking-in (0.12 -> 0.54)
+    // 3. Form-following curved impasto body brushstrokes with wet lip (0.32 -> 0.88)
+    // 4. Palette-knife cream foam & sunlit ochre highlights last (0.68 -> 0.999)
+    vec2 lp = p * 110.0;
+    float warp = vnoise(vec2(lp.x * 0.22, lp.y * 1.15));
+    float weft = vnoise(vec2(lp.x * 1.15, lp.y * 0.22) + 19.3);
+    float fineGrain = vnoise(p * 260.0 + 7.1);
+    float canvasTooth = warp * 0.42 + weft * 0.42 + fineGrain * 0.16;
+    float paperRelief = (canvasTooth - 0.5) * 0.065 + (vnoise(p * 18.0 + 3.4) - 0.5) * 0.025;
+    vec3 paperCol = uPaper * (0.985 + paperRelief) + vec3(0.008, 0.004, -0.004) * (canvasTooth - 0.5);
+
+    // Stage 1: dry-media structural contour & loose hatching underdrawing
+    float horizonY = uFlow > 0.5 ? uHorizon : 0.62;
+    vec2 sx = toImage(vec2(0.0075, 0.0)), sy = toImage(vec2(0.0, 0.0075));
+    vec2 sGrad = vec2(
+      lum(img(uv + sx, 2.2)) - lum(img(uv - sx, 2.2)),
+      lum(img(uv + sy, 2.2)) - lum(img(uv - sy, 2.2))
+    );
+    float gradMag = length(sGrad);
+    float reliefRidge = 0.0;
+    if (uHasRelief > 0.5) {
+      vec2 rx = toImage(vec2(0.006, 0.0)), ry = toImage(vec2(0.0, 0.006));
+      float rdx = texture(uRelief, clamp(uv + rx, vec2(0.001), vec2(0.999))).r
+        - texture(uRelief, clamp(uv - rx, vec2(0.001), vec2(0.999))).r;
+      float rdy = texture(uRelief, clamp(uv + ry, vec2(0.001), vec2(0.999))).r
+        - texture(uRelief, clamp(uv - ry, vec2(0.001), vec2(0.999))).r;
+      reliefRidge = length(vec2(rdx, rdy)) * 1.15 + smoothstep(0.55, 0.92, bristle) * 0.22;
+    }
+    float hWobble = (vnoise(vec2(p.x * 5.0, 2.7)) - 0.5) * 0.009;
+    float hLine = exp(-abs(uv.y - horizonY + hWobble) * 190.0)
+      * smoothstep(0.28, 0.72, vnoise(vec2(p.x * 26.0, 8.1)));
+    float baseLum = lum(img(uv, 2.4));
+    float shadowMass = 1.0 - smoothstep(0.16, 0.52, baseLum);
+    vec2 hatchP = vec2(p.x * 0.92 + p.y * 0.38, -p.x * 0.38 + p.y * 0.92);
+    float hatch = smoothstep(0.60, 0.88, vnoise(vec2(hatchP.x * 10.0, hatchP.y * 95.0)))
+      * smoothstep(0.35, 0.75, vnoise(p * 6.5 + 4.2))
+      * shadowMass * 0.46;
+    float dryBreak = smoothstep(0.24, 0.78, canvasTooth * 0.55 + vnoise(p * 32.0 + 1.9) * 0.45);
+    float strokeMod = smoothstep(0.22, 0.76, vnoise(p * 11.0 + vec2(3.1, 7.4)));
+    float contour = smoothstep(0.035, 0.18, gradMag * 1.45 + reliefRidge * 0.55) * (0.45 + 0.55 * strokeMod);
+    float sketchDensity = clamp((contour * 0.88 + hLine * 0.72 + hatch) * (0.35 + 0.65 * dryBreak), 0.0, 1.0);
+    float distH = abs(uv.y - horizonY);
+    float sketchDue = clamp(
+      0.035 + vUv.x * 0.115 + distH * 0.095 + (vnoise(p * 3.8 + 1.3) - 0.5) * 0.045,
+      0.035,
+      0.25
+    );
+    float sketchDrawn = smoothstep(sketchDue - 0.03, sketchDue + 0.03, uReveal);
+    float seaZone = 1.0 - smoothstep(horizonY - 0.06, horizonY + 0.04, uv.y);
+    vec3 umberInk = vec3(0.31, 0.23, 0.18);
+    vec3 cobaltInk = vec3(0.16, 0.27, 0.43);
+    vec3 sketchTint = mix(umberInk, cobaltInk, seaZone * 0.65 + vnoise(p * 5.0) * 0.2);
+    float sketchAmt = sketchDensity * sketchDrawn * 0.68;
+    vec3 stageCol = mix(paperCol, sketchTint * (0.76 + 0.24 * canvasTooth), sketchAmt);
+
+    // Stage 2: broad gestural turpentine underwash / blocking-in
+    vec3 washRaw = img(uv, 3.2);
+    if (uSky > 0.5) washRaw = lightPigment(washRaw, uLightTint, uSkyShade, uDay.x, uDay.y);
+    washRaw *= uGlaze;
+    float wLum = lum(washRaw);
+    vec3 washToned = mix(vec3(wLum) * vec3(1.04, 0.99, 0.92), washRaw, 0.78);
+    vec3 washCol = mix(paperCol, washToned, 0.58 + 0.25 * canvasTooth);
+    float wa = 0.14 + (vnoise(p * 2.4 + 2.1) - 0.5) * 0.42;
+    vec2 wDir = vec2(cos(wa), sin(wa));
+    vec2 wPerp = vec2(-wDir.y, wDir.x);
+    vec2 wp = vec2(dot(p, wDir), dot(p, wPerp)) * vec2(5.5, 14.0);
+    float wRow = floor(wp.y);
+    wp.x += hash(vec2(wRow, 4.7)) * 5.0;
+    vec2 wCell = floor(wp);
+    vec2 wLoc = fract(wp);
+    float wFlip = step(0.5, hash(wCell + 9.2));
+    float wAlong = mix(wLoc.x, 1.0 - wLoc.x, wFlip);
+    float wBristle = vnoise(vec2(wp.x * 0.55, wp.y * 6.5 + hash(wCell) * 9.0));
+    float wEdge = smoothstep(0.0, 0.18, wLoc.y) * (1.0 - smoothstep(0.82, 1.0, wLoc.y));
+    float washStart = 0.12 + (1.0 - vUv.y) * 0.14 + hash(wCell) * 0.08 + vnoise(p * 2.2 + 5.1) * 0.06;
+    float washDue = clamp(washStart + wAlong * 0.12 + (1.0 - wBristle) * 0.04 + (1.0 - wEdge) * 0.025, 0.12, 0.52);
+    float washLaid = smoothstep(washDue - 0.032, washDue + 0.032, uReveal);
+    float washAlpha = washLaid * (0.76 + 0.24 * washLaid) * (0.82 + 0.18 * wBristle);
+    float washEdgeWet = washLaid * (1.0 - washLaid) * 4.0;
+    stageCol = mix(stageCol, washCol * (1.0 - washEdgeWet * 0.06), clamp(washAlpha, 0.0, 1.0));
+
+    // Stage 3: form-following curved impasto body brushstrokes
+    vec2 bx = toImage(vec2(0.024, 0.0)), by = toImage(vec2(0.0, 0.024));
+    vec2 bg = vec2(
+      lum(img(uv + bx, 2.6)) - lum(img(uv - bx, 2.6)),
+      lum(img(uv + by, 2.6)) - lum(img(uv - by, 2.6))
+    );
+    float formEdge = clamp(length(bg) * 6.0, 0.0, 1.0);
+    vec2 bTangent = normalize(vec2(-bg.y, bg.x) + 1e-6);
+    float driftAng = 0.18 + (vnoise(p * 2.2 + 11.4) - 0.5) * 0.44;
+    vec2 sweepDir = normalize(mix(vec2(0.98, 0.18), vec2(cos(driftAng), sin(driftAng)), 0.52));
+    if (dot(bTangent, sweepDir) < 0.0) bTangent = -bTangent;
+    vec2 bDir = normalize(mix(sweepDir, bTangent, formEdge * 0.48));
+    vec2 bPerp = vec2(-bDir.y, bDir.x);
+
+    vec2 pc = p - vec2(0.5 * uAspect, 0.5);
+    vec2 sp = vec2(dot(pc, bDir), dot(pc, bPerp)) * vec2(10.5, 28.0);
+    float bRow = floor(sp.y);
+    sp.x += hash(vec2(bRow, 2.3)) * 6.0;
+    vec2 bCell = floor(sp);
+    vec2 bLoc = fract(sp);
+    float hCell = hash(bCell);
+    float bAlong = mix(bLoc.x, 1.0 - bLoc.x, step(0.5, hash(bCell + 13.7)));
+    float bristleFurrow = vnoise(vec2(sp.x * 0.8, sp.y * 8.5 + hCell * 17.0));
+    float crossDist = abs(bLoc.y - 0.5) * 2.0;
+    float tipShape = crossDist * crossDist * 0.24 + (1.0 - bristleFurrow) * 0.22 + (1.0 - canvasTooth) * 0.08;
+    float strokeSweep = bAlong * 0.10 + tipShape * 0.045;
+    float bodyDue = clamp(
+      0.30 + (1.0 - vUv.y) * 0.18 + hCell * 0.11 + vnoise(p * 2.1 + 3.7) * 0.09 + strokeSweep,
+      0.30,
+      0.81
+    );
+
+    // Stage 4: thick palette-knife cream foam & sunlit ochre impasto highlights last
+    float isHighlight = smoothstep(0.56, 0.86, max(lum(col), bristle * 0.92));
+    vec2 kp = vec2(dot(pc, bDir), dot(pc, bPerp)) * vec2(15.0, 38.0);
+    kp.x += hash(vec2(floor(kp.y), 7.9)) * 5.0;
+    vec2 kCell = floor(kp);
+    vec2 kLoc = fract(kp);
+    float kHash = hash(kCell);
+    float kAlong = mix(kLoc.x, 1.0 - kLoc.x, step(0.5, hash(kCell + 4.1)));
+    float kBristle = vnoise(vec2(kp.x * 1.1, kp.y * 9.0 + kHash * 11.0));
+    float kSweep = kAlong * 0.075 + abs(kLoc.y - 0.5) * 0.03 + (1.0 - kBristle) * 0.025;
+    float highDue = clamp(
+      0.66 + (1.0 - vUv.y) * 0.06 + kHash * 0.09 + vnoise(p * 3.0 + 9.2) * 0.04 + kSweep,
+      0.66,
+      0.945
+    );
+
+    float finalDue = mix(bodyDue, highDue, isHighlight);
+    float edgeW = mix(0.028, 0.022, isHighlight);
+    float bodyLaid = smoothstep(finalDue - edgeW, finalDue + edgeW, uReveal);
+    // Guarantee zero brightness/color pop at uReveal = 0.999 -> 1.0
+    float finishFade = 1.0 - smoothstep(0.955, 0.985, uReveal);
+    float fresh = smoothstep(0.0, 0.25, bodyLaid) * (1.0 - smoothstep(0.55, 1.0, bodyLaid)) * finishFade;
+    float lipShadow = smoothstep(0.0, 0.28, bodyLaid) * (1.0 - smoothstep(0.28, 0.65, bodyLaid)) * finishFade;
+    stageCol *= 1.0 - lipShadow * (0.09 + 0.06 * isHighlight);
+    float ridgeBristle = mix(bristleFurrow, kBristle, isHighlight);
+    float lightCatch = 0.65 + 0.35 * clamp(dot(bPerp, normalize(uLight + vec2(0.0001))), -1.0, 1.0);
+    vec3 wetSheen = vec3(1.0, 0.96, 0.88) * fresh * (0.075 + 0.085 * ridgeBristle) * lightCatch
+      * (1.0 + isHighlight * 0.75);
+    col = mix(stageCol, col + wetSheen, bodyLaid);
   }
   vec2 weave = gl_FragCoord.xy * 0.9;
   col += sin(weave.x) * sin(weave.y) * 0.012 + (hash(gl_FragCoord.xy) - 0.5) * 0.02;

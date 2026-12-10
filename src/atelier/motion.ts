@@ -70,7 +70,7 @@ export function enter(root: HTMLElement) {
   const ctx = gsap.context(() => {
     root.querySelectorAll<HTMLElement>('[data-rise]:not([data-risen])').forEach((el) => {
       el.dataset.risen = ''
-      const split = SplitText.create(el, { type: 'chars,lines', mask: 'lines', linesClass: 'a-line' })
+      const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'a-line' })
       splits.push(split)
       gsap.set(el, { autoAlpha: 1 })
       gsap.from(split.lines, {

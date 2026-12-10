@@ -1,8 +1,9 @@
-/* Elsewhere: earlier experiments, kept working. */
+/* Elsewhere: earlier experiments, framed by full-bleed color fields rather than horizontal rules. */
 .a-elsewhere-hero {
   position: relative;
-  min-height: 610px;
-  padding: 80px 7% 60px;
+  min-height: 580px;
+  padding: 84px 7% 72px;
+  background: var(--a-paper);
   isolation: isolate;
 }
 .a-elsewhere-hero > .a-art {
@@ -16,17 +17,19 @@
   z-index: -1;
 }
 .a-elsewhere-hero h1 {
-  font-size: clamp(72px, 11vw, 168px);
-  line-height: 1.1;
-  margin-top: 80px;
+  font-size: clamp(76px, 12vw, 184px);
+  line-height: 1.04;
+  margin-top: 72px;
 }
 .a-elsewhere-hero h1 em {
   color: var(--a-pigment);
 }
 .a-elsewhere-hero > p:not(.a-caption) {
-  font-size: 16px;
-  margin: 30px 0 0;
-  max-width: 350px;
+  font-size: 16.5px;
+  line-height: 1.92;
+  margin: 28px 0 0;
+  max-width: 380px;
+  color: var(--a-muted);
 }
 .a-elsewhere-hero > .a-handwritten {
   display: block;
@@ -34,31 +37,32 @@
   font-size: 34px;
   color: var(--a-pigment);
 }
+/* full-bleed warm raw linen studio chapter replaces top divider rule */
 .a-experiment {
   display: grid;
   grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.4fr);
   gap: 5vw;
   align-items: center;
-  padding: 100px 6vw;
-  border-top: 1px solid var(--a-line);
+  padding: clamp(92px, 12vh, 136px) 6vw clamp(104px, 13vh, 148px);
+  background: var(--a-linen-soft);
 }
 .a-experiment.is-veggie {
   grid-template-columns: minmax(0, 1fr);
-  gap: 30px;
+  gap: 36px;
 }
 .a-experiment-copy h2 {
   font-family: var(--a-cn);
-  font-size: clamp(28px, 3vw, 44px);
-  line-height: 1.45;
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  margin: 24px 0 18px;
+  font-size: clamp(32px, 3.8vw, 54px);
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 20px 0 18px;
 }
 .a-experiment-copy p {
-  font-size: 14px;
+  font-size: 15px;
   line-height: 2;
-  color: #3d4c50;
-  max-width: 460px;
+  color: #34434b;
+  max-width: 480px;
 }
 .a-experiment-copy small {
   display: block;
@@ -76,4 +80,3 @@
 .a-experiment.is-veggie .a-experiment-copy > .a-caption {
   grid-column: 1 / -1;
 }
-

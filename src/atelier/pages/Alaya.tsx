@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useWords } from '../hooks'
 import {
   Art,
@@ -15,139 +14,125 @@ export default function Alaya() {
     <div className="a-alaya a-project-page">
       <header className="a-alaya-hero">
         <Art name="pigment" eager />
-        <div className="a-alaya-sky" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="a-alaya-rain" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <i
-              key={i}
-              style={
-                {
-                  '--x': `${4 + ((i * 37) % 92)}%`,
-                  '--d': `${0.75 + ((i * 7) % 5) * 0.08}s`,
-                  '--i': i,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
-        <Caption>{w('Agent 记忆 · 研究中', 'Agent memory · in progress')}</Caption>
+        <Caption>{w('Agent 长期记忆 · 开发中', 'Agent long-term memory · in progress')}</Caption>
         <h1>
           Alaya
-          <em>{w('让过去，回应此刻。', 'The past, answering the present.')}</em>
+          <em>
+            {w(
+              '给 Agent 做的可治理记忆层。',
+              'A governed memory layer for agents.',
+            )}
+          </em>
         </h1>
         <p>
           {w(
-            '每一次对话都像一场雨，落下，渗进土里。Alaya 是一项关于 Agent 长期记忆的研究与工程实践：雨水如何被留下，涟漪如何彼此相连，过去又如何像星光一样，带着来处回到此刻。',
-            'Every conversation falls like rain and soaks into the ground. Alaya is research and engineering for long-term agent memory: how the rain is kept, how its ripples connect, and how the past returns like starlight, carrying where it came from.',
+            '模型的上下文窗口就这么大，把以前聊过的话全塞进去，它只会抓不住重点。更麻烦的是记忆会腐化：随口提过的偏好被过度泛化，过时的决定还在起作用。Alaya 想把这件事管起来——原始记录留着可查，写入时管住时效和替代，用的时候只在预算里拿回现在还成立的那几条。',
+            'A model only holds so much in its context window. Stuffing every past chat log back in makes it lose focus, and unmanaged memory rots over time: an offhand preference turns into a rigid rule, and outdated decisions keep firing. Alaya is my ongoing attempt to govern agent memory—keeping raw records traceable, controlling what gets written or superseded, and pulling back only what still holds up within budget.',
           )}
         </p>
         <div className="a-hero-links">
           <LinkLine to="/alaya#recall">
-            {w('进入记忆场', 'Enter the memory field')}
+            {w('看召回过程', 'Walk through recall')}
           </LinkLine>
           <LinkLine to="https://github.com/tdwhere123" external>
             GitHub
           </LinkLine>
         </div>
-        <span className="a-alaya-margin">
-          RAIN — REPRESENTATION
-          <br />
-          RIPPLE — ASSOCIATION
-          <br />
-          STARLIGHT — RECALL
-        </span>
       </header>
+
       <section className="a-memory-thesis">
         <Caption>
-          {w('问题不只是“记住多少”', 'More than the amount remembered')}
+          {w('为什么不能全塞进去', 'Why keeping everything fails')}
         </Caption>
         <Reveal>
           <h2>
-            {w('相似的，', 'Similar')}
-            <em>{w('未必就是需要的。', 'is not always useful.')}</em>
+            {w(
+              '全记下来不算记忆，放任不管的记忆还会慢慢失真。',
+              'Remembering everything is not memory, and unchecked records drift over time.',
+            )}
           </h2>
         </Reveal>
         <p>
           {w(
-            '满天都是星，能替你指路的只有几颗。一段旧决定、一条当前约束、一份来源证据，可能谈论同一个主题，却不应该以相同的方式进入下一轮上下文。',
-            'The sky is full of stars; only a few can show the way. An old decision, a current constraint and a source document may describe the same topic, but they should not enter the next context in the same way.',
+            '一条已经作废的旧方案、一条正在执行的约束、一份原始配置，谈的都是同一个项目，但份量完全不同。只靠向量相似度去捞，很容易把过时的决定一起带回提示词；如果再让模型自己给自己的记忆打分，幻觉和偏见就会一轮轮自我放大。',
+            'A retired design, an active constraint, and a source config file can all mention the same topic without deserving the same weight. Vector similarity alone easily drags superseded decisions back into the prompt, and letting a model grade its own memories compounds drift round after round.',
           )}
         </p>
       </section>
+
       <section id="recall" className="a-recall-chapter">
         <div className="a-chapter-heading">
-          <Caption>{w('召回实验', 'The recall study')}</Caption>
+          <Caption>{w('召回演示', 'Recall walkthrough')}</Caption>
           <h2>
-            {w('让一个问题，', 'Watch a question')}
-            <br />
-            <em>{w('点亮一片过去。', 'illuminate the past.')}</em>
+            {w(
+              '一条问题进来，怎么筛出能进上下文的那几条？',
+              'When a question arrives, how do a few records make the cut?',
+            )}
           </h2>
           <p>
             {w(
-              '选择问题、逐步推进，或播放整个过程。点亮的星点可查看来源；最后改变预算，看看哪些证据值得留下。',
-              'Choose a question, step through, or play the sequence. Inspect a star for its source; change the budget to see which evidence is retained.',
+              '下面放了 9 条固定样例，像暗房里前后错开的底片。换一个问题，按步骤看范围收窄、候选点亮、关联展开，最后调一下上下文预算——只有合焦的那几片会进到这一轮上下文里。直接点任意一片可以看原文和出处。',
+              'Below are nine fixed records arranged in depth like darkroom glass plates. Pick a question and step through scoping, candidate activation, link expansion, and budget filtering—only the plates pulled into sharp focus enter the context. Click any plate to inspect its wording and source.',
             )}
           </p>
         </div>
         <MemoryScene />
       </section>
+
       <section className="a-principles">
         <article>
-          <span>01</span>
-          <small>{w('雨落', 'Rain')}</small>
-          <h3>{w('保存的不是答案', 'Store more than answers')}</h3>
+          <h3>{w('原始记录和视图分开', 'Keep raw records separate from views')}</h3>
           <p>
             {w(
-              '雨水落进土里，也带着它落下的地方。信息需要保留它的对象、上下文和出处；写入的形式，决定了之后能如何找到它。',
-              'Rain soaks in where it falls. Information needs to keep what it concerns, its context and its source; representation shapes what retrieval can later recover.',
+              '历史对话先按原始日志留下来，再从里面整理出摘要、索引和关系图。如果只存模型总结完的一句话，等以后发现记错了，连它当初怎么来的都查不到。',
+              'Store past turns as a traceable raw ledger first, and derive summaries, indexes, and graph views on top. If you only keep a model paraphrase, you cannot trace where a bad memory came from later.',
             )}
           </p>
         </article>
         <article>
-          <span>02</span>
-          <small>{w('涟漪', 'Ripple')}</small>
-          <h3>{w('关联不等于采用', 'Connection is not adoption')}</h3>
+          <h3>{w('写入的时候就得管住', 'Govern writes, not just retrieval')}</h3>
           <p>
             {w(
-              '两圈涟漪会在水面相遇。线索可以扩展候选范围，但候选仍需区分当前有效性、冗余和用途。',
-              'Two ripples meet on the water. Connections may broaden the candidate set; candidates still differ in validity, redundancy and purpose.',
+              '模型可以提议“这件事值得记住”，但要不要写、有没有时效、是不是推翻了旧记录、需不需要人确认，应该由明确的规则处理，不能全交给模型自己拍板。',
+              'A model can propose that something is worth remembering, but whether it gets saved, expires, supersedes an older rule, or requires confirmation needs explicit policy instead of self-grading.',
             )}
           </p>
         </article>
         <article>
-          <span>03</span>
-          <small>{w('星光', 'Starlight')}</small>
-          <h3>{w('上下文是一种预算', 'Context has a budget')}</h3>
+          <h3>{w('按预算取证，不按相似度堆满', 'Filter by budget, not raw similarity')}</h3>
           <p>
             {w(
-              '星光很久以前就已发出，此刻才抵达。目标不是把相关项全部塞满，而是在有限空间里，带回互相补充、带着来处的证据。',
-              'Starlight left long ago and arrives only now. The aim is not to fill every slot with relevant items, but to return complementary evidence, with its source, within limited space.',
+              '平时习惯用 Python，不代表眼前这个前端项目也该用 Python。关联可以帮着扩大候选，但最后进上下文的，得是当前还有效、彼此不重复、带着出处的几条。',
+              'Preferring Python in general does not mean the current frontend task should use it. Links help surface candidates, while the final context should keep only current, complementary records with their sources.',
             )}
           </p>
         </article>
       </section>
+
       <section className="a-boundary-note">
-        <Caption>{w('研究与演示的边界', 'Research and demonstration')}</Caption>
+        <Caption>{w('演示边界', 'Scope note')}</Caption>
         <p>
           {w(
-            '这里呈现的是查询、有限范围、关联激活与证据选择的教学化过程。页面使用固定小样例，预算按“证据条数”计，不运行 Alaya 的真实索引、模型或基准，也不把示意动画当作算法效果证明。',
-            'This is an educational view of queries, finite scope, associative activation and evidence selection. It uses a fixed fixture and an item-count budget—not the real Alaya index, model, or benchmark. The animation is not evidence of algorithmic performance.',
+            '上面的交互用的是 9 条写死在前端里的样例，预算按条数计，用来把“先划范围、再顺关联、最后按预算取有效证据”的过程摊开看。这里不连 Alaya 的真实索引、模型或评测集，也不把示意动画当成算法效果证明。',
+            'The walkthrough above runs on nine static fixture records with an item-count budget to illustrate scoping, linking, and budgeted selection. It does not invoke Alaya’s real index, models, or benchmarks, and the animation is not proof of retrieval quality.',
           )}
         </p>
-        <LinkLine to="/blog/agent-memory-governance">
-          {w('阅读关于记忆治理的思考', 'Read the memory-governance essay')}
-        </LinkLine>
+        <div className="a-boundary-links">
+          <LinkLine to="/blog/agent-memory-governance">
+            {w('读关于 Agent 记忆治理的笔记', 'Read the note on agent memory governance')}
+          </LinkLine>
+          <LinkLine to="/blog/memory-retrieval-and-write">
+            {w('读关于召回与写入结构的笔记', 'Read the note on retrieval and write structure')}
+          </LinkLine>
+        </div>
       </section>
+
       <NextProject
         name="do-it"
         to="/do-it"
         note={w(
-          '记得之后，如何可靠地行动？',
-          'After remembering, how should an agent act?',
+          '记忆之外，怎么约束 Agent 干活。',
+          'Beyond memory: keeping an agent disciplined while it works.',
         )}
       />
     </div>

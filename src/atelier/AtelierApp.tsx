@@ -1,4 +1,4 @@
-import { lazy } from 'react'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { LangProvider } from '@/context/LangProvider'
 import ErrorBoundary from '@/components/ErrorBoundary'
@@ -15,6 +15,8 @@ const Home = lazy(() => import('./pages/Home')),
   Blog = lazy(() => import('./pages/Blog')),
   Article = lazy(() => import('./pages/Article')),
   Playground = lazy(() => import('./pages/Playground')),
+  FormerSites = lazy(() => import('./pages/FormerSites')),
+  FormerSiteViewer = lazy(() => import('./former/FormerSiteViewer')),
   Sentinel = lazy(() => import('./pages/Sentinel')),
   NotFound = lazy(() => import('./pages/NotFound'))
 export default function AtelierApp() {
@@ -26,6 +28,14 @@ export default function AtelierApp() {
         <LocationEffects />
         <ErrorBoundary>
           <Routes>
+            <Route
+              path="former/:era"
+              element={
+                <Suspense fallback={<div className="a-former-viewer-loading" role="status">Loading…</div>}>
+                  <FormerSiteViewer />
+                </Suspense>
+              }
+            />
             <Route element={<Shell />}>
               <Route index element={<Home />} />
               <Route path="projects" element={<Projects />} />
@@ -37,6 +47,7 @@ export default function AtelierApp() {
               <Route path="blog" element={<Blog />} />
               <Route path="blog/:slug" element={<Article />} />
               <Route path="sentinel" element={<Sentinel />} />
+              <Route path="former" element={<FormerSites />} />
               <Route path="playground" element={<Playground />} />
               <Route path="*" element={<NotFound />} />
             </Route>

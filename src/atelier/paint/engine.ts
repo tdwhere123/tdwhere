@@ -168,6 +168,8 @@ export function mountPaint(o: PaintOptions) {
   const coarse = matchMedia('(pointer: coarse)').matches
   let aspect = 1,
     fit = coverFit(1, 1, 1, 1),
+    rectTop = 0,
+    rectHeight = 1,
     progress = 0,
     time = 0,
     energy = 0,
@@ -202,7 +204,9 @@ export function mountPaint(o: PaintOptions) {
   const glaze: Rgb = [...preset.glaze]
   let glazeTarget: Rgb = [...preset.glaze]
   let light: Vec2 = [...preset.lightFrom],
-    nudge: Vec2 = [0, 0]
+    nudge: Vec2 = [0, 0],
+    pan: Vec2 = [0, 0],
+    panTarget: Vec2 = [0, 0]
   // drift moves the brushing of a photograph; a finished painting has nothing to move
   const drift = preset.drift > 0 && !coarse && !o.prepainted
   // living water: the clock runs for as long as the painting is in view
@@ -217,6 +221,9 @@ export function mountPaint(o: PaintOptions) {
   function resize() {
     const r = canvas.getBoundingClientRect()
     if (r.width < 2 || r.height < 2) return
+    rectTop = r.top
+    rectHeight = r.height
+    progress = scrollProgress(rectTop, rectHeight, innerHeight)
     // A prepainted layer costs a few taps a pixel and is drawn only on change: keep its strokes sharp.
     const dpr = o.prepainted
       ? Math.min(devicePixelRatio || 1, 2) * (coarse ? 0.75 : 1)
@@ -316,6 +323,7 @@ export function mountPaint(o: PaintOptions) {
     gl!.uniform1f(u('uReveal'), reveal)
     gl!.uniform3fv(u('uPaper'), paper)
     gl!.uniform1f(u('uDepth'), depth)
+    gl!.uniform2f(u('uPan'), pan[0], pan[1])
     gl!.uniform1f(u('uSmear'), smear)
     gl!.uniform1f(u('uSky'), illumination ? 1 : 0)
     if (illumination) {
@@ -384,7 +392,8 @@ export function mountPaint(o: PaintOptions) {
     const dr = revealTarget - reveal
     if (Math.abs(dr) > 0.0005) {
       // the brush keeps its own pace: progress is followed, never jumped to
-      reveal += Math.sign(dr) * Math.min(Math.abs(dr), (dt / 1000) * 0.9) * (0.35 + Math.min(1, Math.abs(dr) * 3))
+      const step = (dt / 1000) * 1.05 * (0.42 + Math.min(1, Math.abs(dr) * 3.2))
+      reveal += Math.sign(dr) * Math.min(Math.abs(dr), step)
       moving = true
     } else reveal = revealTarget
     const dd = depthTarget - depth
@@ -392,6 +401,13 @@ export function mountPaint(o: PaintOptions) {
       depth += dd * (1 - Math.exp(-dt / 160))
       moving = true
     } else depth = depthTarget
+    const dpX = panTarget[0] - pan[0],
+      dpY = panTarget[1] - pan[1]
+    if (Math.hypot(dpX, dpY) > 0.0015) {
+      const kp = 1 - Math.exp(-dt / 220)
+      pan = [pan[0] + dpX * kp, pan[1] + dpY * kp]
+      if (depth > 0.001) moving = true
+    } else pan = [...panTarget]
     if (Math.abs(smear) > 0.0005) {
       smear *= Math.exp(-dt / 170)
       moving = true
@@ -407,8 +423,6 @@ export function mountPaint(o: PaintOptions) {
     if (destroyed || suspended || !visible || document.hidden) return
     const dt = frameDelta(now, last, 100)
     last = now
-    const r = canvas.getBoundingClientRect()
-    progress = scrollProgress(r.top, r.height, innerHeight)
     const animating = advanceState(dt)
     const input = brush !== null || pulses.length > 0
     if (input) energy = 1
@@ -455,6 +469,7 @@ export function mountPaint(o: PaintOptions) {
       return
     }
     nudge = [(p[0] - 0.5) * 0.35, (p[1] - 0.5) * 0.35]
+    panTarget = [(p[0] - 0.5) * 2, (p[1] - 0.5) * 2]
     if (lastPointer) addBrush(lastPointer, p)
     lastPointer = p
   }
@@ -519,6 +534,9 @@ export function mountPaint(o: PaintOptions) {
       dirty = true
     } else if (signal.type === 'depth') {
       depthTarget = Math.max(0, Math.min(1, signal.value))
+    } else if (signal.type === 'pan') {
+      panTarget = [Math.max(-1, Math.min(1, signal.x)), Math.max(-1, Math.min(1, signal.y))]
+      nudge = [panTarget[0] * 0.175, panTarget[1] * 0.175]
     } else if (signal.type === 'glaze') {
       glazeTarget = [...(signal.color ?? preset.glaze)]
     } else {
@@ -549,6 +567,11 @@ export function mountPaint(o: PaintOptions) {
       dt = Math.max(8, now - lastScrollAt)
     lastScroll = scrollY
     lastScrollAt = now
+    if (suspended || !visible) return
+    const r = canvas.getBoundingClientRect()
+    rectTop = r.top
+    rectHeight = r.height
+    progress = scrollProgress(rectTop, rectHeight, innerHeight)
     // a fast flick drags the wet paint after it; a slow scroll barely does
     const v = dy / dt
     if (Math.abs(v) > 0.6) smear = Math.max(-1, Math.min(1, smear * 0.6 + (v / 8) * 0.4 + Math.sign(v) * 0.05))
@@ -560,6 +583,11 @@ export function mountPaint(o: PaintOptions) {
   const io = new IntersectionObserver(
     ([entry]) => {
       visible = entry.isIntersecting
+      if (entry.boundingClientRect.height >= 2) {
+        rectTop = entry.boundingClientRect.top
+        rectHeight = entry.boundingClientRect.height
+        progress = scrollProgress(rectTop, rectHeight, innerHeight)
+      }
       if (visible) {
         dirty = true
         wake()

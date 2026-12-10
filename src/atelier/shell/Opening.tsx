@@ -8,9 +8,15 @@ import { holdScroll } from '../motion'
 import { finishOpening } from './opening'
 
 /** The painting is never laid faster than this, however quick the network. */
-const MIN_MS = 2600
+const MIN_MS = 3300
 /** The engine's brush catches up with the progress in about this long after the last task. */
-const SETTLE_MS = 900
+const SETTLE_MS = 750
+
+/** Brisk initial sketch, deliberate mid-tone brushwork, crisp highlight finish (monotonic 0 -> 1). */
+function painterCadence(t: number) {
+  const clamped = Math.max(0, Math.min(1, t))
+  return clamped + 0.042 * Math.sin(clamped * Math.PI * 2)
+}
 
 /**
  * The loading screen is the painting being made. Real progress (the painting, the fonts, the
@@ -54,7 +60,7 @@ export default function Opening() {
     }
     const tick = () => {
       const loaded = ready / tasks.length,
-        time = Math.min(1, (performance.now() - start) / MIN_MS)
+        time = painterCadence(Math.min(1, (performance.now() - start) / MIN_MS))
       const progress = Math.min(loaded, time)
       paint('home', { type: 'reveal', value: progress, paper })
       setShown(Math.round(progress * 100))
@@ -83,6 +89,14 @@ export default function Opening() {
       if (!finished.current) paint('home', { type: 'reveal', value: 1, at: 1 })
     }
   }, [])
+  const stageLabel =
+    shown < 24
+      ? w('起稿', 'Sketching')
+      : shown < 54
+        ? w('铺色', 'Underwash')
+        : shown < 82
+          ? w('塑形', 'Brushwork')
+          : w('厚涂收笔', 'Impasto')
   return (
     <div
       className="a-opening"
@@ -102,7 +116,9 @@ export default function Opening() {
     >
       <span className="a-opening-count" aria-hidden="true">{String(shown).padStart(3, '0')}</span>
       <span className="a-opening-bar" style={{ transform: `scaleX(${shown / 100})` }} aria-hidden="true" />
-      <span className="a-opening-skip">{w('点击或按 Esc 跳过', 'Click or press Esc to skip')}</span>
+      <span className="a-opening-skip">
+        {stageLabel} · {w('点击或按 Esc 跳过', 'Click or press Esc to skip')}
+      </span>
     </div>
   )
 }

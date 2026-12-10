@@ -10,9 +10,18 @@ import { localHour } from '../daylight'
  * so that when a visitor leaves home it can stay over the page that has just arrived while the
  * tide runs up and takes the paint away. Its light is the visitor's own hour.
  */
-export default function HomeFrame({ parting, covering, opening }: { parting: boolean; covering: boolean; opening: boolean }) {
+export default function HomeFrame({
+  parting,
+  covering,
+  opening,
+}: {
+  parting: boolean
+  covering: boolean
+  opening: boolean
+}) {
   const frame = useRef<HTMLDivElement>(null)
   const [painting] = useState(homePainting)
+
   useEffect(() => {
     const tick = () => {
       if (document.hidden) return
@@ -24,8 +33,12 @@ export default function HomeFrame({ parting, covering, opening }: { parting: boo
     tick()
     const timer = setInterval(tick, 30_000)
     document.addEventListener('visibilitychange', tick)
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick) }
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [])
+
   return (
     <div
       ref={frame}
@@ -35,7 +48,15 @@ export default function HomeFrame({ parting, covering, opening }: { parting: boo
       data-opening={opening ? '' : undefined}
       aria-hidden="true"
     >
-      <Art frame={heroFrame} prepared={painting.src} relief={painting.relief} flow={HORIZON} eager channel="home" className="a-frame-art" />
+      <Art
+        frame={heroFrame}
+        prepared={painting.src}
+        relief={painting.relief}
+        flow={HORIZON}
+        eager
+        channel="home"
+        className="a-frame-art"
+      />
       <div className="a-frame-veil" />
     </div>
   )

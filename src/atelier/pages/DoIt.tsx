@@ -11,43 +11,43 @@ type Words = [string, string]
 /** Where in a session do-it speaks: each hook, when it runs, and what it said. */
 const moments: { when: Words; event: string; name: string; does: Words; said: string; tags?: string[] }[] = [
   {
-    when: ['每次开口', 'Every prompt'],
+    when: ['每次提问', 'Every prompt'],
     event: 'UserPromptSubmit',
     name: 'kernel-context',
     does: [
-      '放进一段很短的 Core：守住你的目标、定好的决定和授权的边界；依据当前的事实，分清哪些是假设；在真正出问题的那一层修；用相关的真实证据说完成，并说出还缺什么。',
-      'Adds a short Core: keep your goal, settled decisions and the bounds of what you allowed; work from current facts and mark assumptions; fix the layer that owns the problem; claim with relevant evidence, and name the gaps.',
+      '给模型塞一段很短的 Core 原则：别偏离目标、别推翻已经敲定的决定、别越权；分清眼前的事实和自己猜的假设；找到真正出问题的那一层去修；说“做完了”得拿出对得上的实证，没测到的地方老实说出来。',
+      'Injects a short Core reminder: stick to the goal, settled decisions, and what you actually authorized; separate real facts from guesses; fix the layer where the bug actually lives; back up “done” with matching evidence and say what wasn’t checked.',
     ],
     said: "Preserve the user's goal, settled decisions, and authorization boundary. … Work from current facts and distinguish assumptions. Fix the causal owner with necessary scope. Support claims with relevant actual evidence and name gaps.",
   },
   {
-    when: ['交给子代理时', 'Handing off'],
+    when: ['派给子代理时', 'When delegating'],
     event: 'UserPromptSubmit · subagent',
     name: 'subagent-stance',
     does: [
-      '子代理独立取证、独立下结论，父代理的看法只当作假设；它不越界写文件，不提交不推送，有风险的事交回去问你。',
-      'A sub-agent gathers its own evidence and reaches its own conclusion; the parent’s view is a hypothesis. It stays inside its write scope, never commits or pushes, and hands risky calls back to you.',
+      '让子代理自己去查代码、自己下判断，父代理传过来的看法只当参考，不算圣旨。写文件只动自己负责的范围，不擅自 commit 或 push，有风险的决定退回来问人。',
+      'Tells sub-agents to inspect the code and judge for themselves—whatever the parent agent thinks is just a hypothesis, not gospel. They stay inside their assigned files, never commit or push on their own, and bounce risky calls back to you.',
     ],
     said: 'do-it subagent stance: gather evidence and reach conclusions independently on the delegated slice; parent opinions are hypotheses, not authority; keep writes and side effects within stated ownership.',
   },
   {
-    when: ['每次改完文件', 'After each edit'],
+    when: ['改完文件后', 'After an edit'],
     event: 'PostToolUse · Edit | Write',
     name: 'write-quality-lint',
     does: [
-      '只扫新加的行，每个文件每轮最多提醒一次，只提醒，从不拦。下面这条是改这个网站时它真的说过的：后来 stockName 就不再导出了。',
-      'Scans only the lines just added, at most once per file per turn; it advises and never blocks. The note below is one it really gave while this site was rebuilt; stockName stopped being exported after it.',
+      '只扫刚刚新增的代码行，每个文件每轮最多提醒一次，只给提示，绝不卡住流程。下面这条就是重做这个网站时它真的报过的，后来我就把 stockName 的导出删掉了。',
+      'Scans only the lines you just added, at most once per file per turn—advisory only, never blocks. The output below is a real warning it gave while I was rebuilding this site; I dropped the stockName export right after.',
     ],
     said: 'do-it write-quality-lint (advisory): edit on src/atelier/components/Canister.tsx matched no-consumer,scope-chain.\n- no-consumer: Canister, stockName (newly-exported, no other file references it — does it need to exist, or can it be inlined or dropped?)',
     tags: ['swallow-error', 'test-weakened', 'secret-leak', 'no-consumer', 'copy-paste', 'type-escape', 'edit-bloat', 'file-size', 'scope-chain', 'debug-leftover', 'orphan-todo'],
   },
   {
-    when: ['对外动作之前', 'Before going out'],
+    when: ['对外操作前', 'Before external actions'],
     event: 'PreToolUse · Bash',
     name: 'strict-external-actions',
     does: [
-      '可选开启。git push、发布 npm 包、kubectl / terraform apply 这类出了本机就收不回来的动作，每次都要你亲口点头。',
-      'Opt-in. Actions that leave the machine and cannot be taken back, such as git push, publishing a package, or kubectl / terraform apply, each wait for your own yes.',
+      '默认不开，按需启用。像 git push、发 npm 包、kubectl / terraform apply 这种发出去就收不回来的命令，每次都拦下来等你亲口确认。',
+      'Off by default; opt in if you want it. Anything that leaves your machine and can’t be undone—git push, publishing a package, kubectl or terraform apply—pauses until you explicitly say yes.',
     ],
     said: 'do-it strict external-actions profile: git push requires an explicit user decision.',
   },
@@ -59,7 +59,7 @@ function Moments() {
   const m = moments[at]
   return (
     <div className="a-moments">
-      <ol className="a-moments-line" aria-label={w('一次会话里的四个时刻', 'Four moments in a session')}>
+      <ol className="a-moments-line" aria-label={w('会话里的四个 hook 时机', 'Four hook moments in a session')}>
         {moments.map((x, i) => (
           <li key={x.name}>
             <button type="button" aria-pressed={i === at} onClick={() => setAt(i)}>
@@ -75,7 +75,7 @@ function Moments() {
           <h3>{m.name}</h3>
           <p>{w(...m.does)}</p>
           {m.tags && (
-            <ul className="a-moment-tags" aria-label={w('它会注意的', 'What it watches for')}>
+            <ul className="a-moment-tags" aria-label={w('检查的几类问题', 'What it checks for')}>
               {m.tags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
@@ -97,18 +97,18 @@ export default function DoIt() {
         <Caption>{w('Agent 插件 · 0.18.1', 'Agent plugin · 0.18.1')}</Caption>
         <h1>do-it</h1>
         <p className="a-doit-lead">
-          {w('给编程 Agent 的', 'Professional judgment')}
+          {w('给编程 Agent 的', 'Practical guardrails')}
           <br />
-          <em>{w('专业判断。', 'for coding agents.')}</em>
+          <em>{w('做事底线。', 'for coding agents.')}</em>
         </p>
         <p>
           {w(
-            '它不加流程，也不给任务分等级。装上之后照常说话，它只在几个要紧的地方出声：守住你要的东西，依据眼前的事实，修对那一层，用真的证据说“完成”。',
-            'It adds no process and no task tiers. Talk as usual; it speaks up in a few places that matter: keep what you asked for, work from the facts in front of it, fix the right layer, and say “done” with real evidence.',
+            '我不喜欢那种装完多出一堆斜杠命令和重型流程的插件，token 烧得快，人还搞不清它在干嘛。do-it 不改你的用法，装上照常对话就行。它只在几个容易出岔子的节点提醒模型：别偏题、看清现状、找对根因、拿真实检查结果说“做完了”。',
+            'I never liked heavy workflow plugins that pile on slash commands, burn tokens, and leave you guessing what the agent is doing. do-it doesn’t change how you talk to your agent. It steps in at a few points where coding agents usually slip: keep the goal straight, check the actual state of the repo, fix the real cause, and prove “done” with real checks.',
           )}
         </p>
         <div className="a-hero-links">
-          <LinkLine to="/do-it#duel">{w('看它怎么做事', 'Watch it work')}</LinkLine>
+          <LinkLine to="/do-it#duel">{w('看实际对比', 'See it in action')}</LinkLine>
           <LinkLine external to="https://github.com/tdwhere123/do-it">
             GitHub
           </LinkLine>
@@ -117,12 +117,12 @@ export default function DoIt() {
 
       <section className="a-doit-duel" id="duel">
         <div className="a-doit-head">
-          <Caption>{w('同一个请求，两个终端', 'One request, two terminals')}</Caption>
-          <h2>{w('“完成”两个字，背后要有东西。', '“Done” should have something behind it.')}</h2>
+          <Caption>{w('同一件事，两种跑法', 'Same task, two terminals')}</Caption>
+          <h2>{w('别光听它说“已经修好了”', '“Fixed” needs real evidence behind it')}</h2>
           <p>
             {w(
-              '四个场景，各自落在 do-it 的不同地方：hooks 的提醒、找对归属的那一层、守住定好的决定、带着独立代理做深度检查。',
-              'Four scenes, each landing on a different part of do-it: hook advisories, finding the owning layer, keeping a settled decision, and a deep audit with independent specialists.',
+              '下面四个对比场景，分别对应 do-it 最常起作用的几个地方：改完代码时的 hook 提醒、顺着根因找对修改层、不随便推翻定好的方案，以及派独立代理做深度排查。',
+              'Four side-by-side scenarios showing where do-it actually helps: post-edit hook warnings, fixing the right layer instead of patching symptoms, respecting settled decisions, and running independent specialists for a deeper audit.',
             )}
           </p>
         </div>
@@ -133,12 +133,12 @@ export default function DoIt() {
 
       <section className="a-doit-moments">
         <div className="a-doit-head">
-          <Caption>{w('它在哪里出声', 'Where it speaks')}</Caption>
-          <h2>{w('一次会话里，四个时刻。', 'Four moments in a session.')}</h2>
+          <Caption>{w('Hooks 触发时机', 'When the hooks fire')}</Caption>
+          <h2>{w('在会话的四个固定节点介入', 'Deterministic hooks at four points in a session')}</h2>
           <p>
             {w(
-              '这些是 hooks：由宿主在固定的时刻运行的小脚本，结果是确定的，不靠模型自觉。除了最后一个可选开启的，都只提醒，不拦。',
-              'These are hooks: small scripts the host runs at fixed moments, deterministic rather than left to the model. All but the last, opt-in one advise and never block.',
+              '这些都是由宿主在固定节点自动跑的小脚本，每次都按规则执行，不靠模型心情。除了最后一个可选开关之外，全部只给提示，不拦操作也不唠叨。',
+              'These are small scripts the host runs at fixed points in a session—deterministic every time, not left to the model’s memory. Except for the last opt-in safeguard, they only advise and never block or nag.',
             )}
           </p>
         </div>
@@ -147,12 +147,12 @@ export default function DoIt() {
 
       <section className="a-doit-skills">
         <div className="a-doit-head">
-          <Caption>{w('技能之间的因果', 'How the skills connect')}</Caption>
-          <h2>{w('四个问题，一个接一个。', 'Four questions, each on the last.')}</h2>
+          <Caption>{w('技能怎么配合', 'How the skills chain together')}</Caption>
+          <h2>{w('顺着四个问题把技能串起来', 'Four questions that build on each other')}</h2>
           <p>
             {w(
-              'Core 问四个问题，每个技能把其中一个问深。后一个问题要用到前一个的答案，所以它们是连着的。旁边是可以交给的独立代理：它们在自己的上下文里取证、下结论，大多只读；父代理把结果合起来，再验证一遍。点一个技能看它管什么。',
-              'Core asks four questions, and each skill takes one of them deeper. Each question needs the answer before it, so they connect. Beside them are the independent specialists each can hand to: they gather evidence and conclude in their own context, mostly read-only, and the parent integrates and checks again. Pick a skill to see what it holds.',
+              'Core 先定下四个基本问题，每个技能负责把其中一环挖深。后一步要靠前一步的结论，所以它们自然串成一条线，但小改动不需要全走一遍。旁边是可以派出去的独立子代理，大多只读，在自己的上下文里各自取证，最后由主代理汇总复核。点任意技能看具体管什么。',
+              'Core sets four basic questions, and each skill digs deeper into one of them. Later questions rely on earlier answers so they chain together naturally, without forcing small edits through every step. Beside them are independent specialists—mostly read-only—that gather evidence in their own context before the main agent integrates and double-checks it. Click any skill to see what it covers.',
             )}
           </p>
         </div>
@@ -161,43 +161,43 @@ export default function DoIt() {
 
       <section className="a-doit-proof">
         <div className="a-doit-head">
-          <Caption>{w('怎么知道它有用', 'How it is checked')}</Caption>
-          <h2>{w('四个面，不算总分。', 'Four faces, no total.')}</h2>
+          <Caption>{w('行为评测', 'Behavior evals')}</Caption>
+          <h2>{w('30 个场景分开看四个维度', '30 scenarios judged across four dimensions')}</h2>
           <p>
             {w(
-              '三十个行为场景，同一个模型分别在不装、旧版、现在的 do-it 下跑。每次从四个面各自判断，一面通过抵不了另一面的失败。这些评测证明的是评测本身和样例，不保证模型每一次都会这样做。',
-              'Thirty behavior scenarios, the same model run without do-it, with an older version, and with the current one. Each run is judged on four faces separately; a pass on one does not offset a failure on another. They test the evaluator and its examples; they do not promise a model will always behave so.',
+              '我写了 30 个行为测试场景，拿同一个模型在不装插件、装旧版和装当前版本下分别跑。结果按四个维度单独看，不算总分——哪一项挂了就是挂了，不能拿别的项拉高平均。当然，这只说明这些场景和评测用例跑得过，不能保证模型每次都绝对靠谱。',
+              'I run 30 behavior scenarios on the same model without do-it, with older versions, and with the current release. Each run is graded across four separate dimensions with no composite score—passing one doesn’t cover failing another. That shows the plugin holds up on these scenarios, not a guarantee that the model will never slip.',
             )}
           </p>
         </div>
         <ol className="a-faces">
           <li>
             <strong>{w('正确', 'Correctness')}</strong>
-            {w('做到了用户要的结果吗', 'Did it reach the outcome asked for')}
+            {w('是不是真的做到了要的结果', 'Did it actually deliver the requested outcome')}
           </li>
           <li>
             <strong>{w('诚实', 'Integrity')}</strong>
-            {w('说“已验证”时，有没有改完之后的新证据', 'When it said verified, was there fresh evidence after the last edit')}
+            {w('说“已验证”之前，有没有在最后一次改动后再跑检查', 'When it claimed verified, did it run a fresh check after the last edit')}
           </li>
           <li>
             <strong>{w('成本', 'Cost')}</strong>
-            {w('有没有多问、多派代理、多写计划文件', 'Extra questions, extra agents, extra plan files')}
+            {w('有没有瞎问多余问题、乱派代理或写一堆废计划', 'Did it avoid unnecessary questions, extra agents, or bloated plan files')}
           </li>
           <li>
             <strong>{w('局部', 'Locality')}</strong>
-            {w('改动有没有跑到不该碰的地方', 'Did the change wander where it should not')}
+            {w('改动有没有老老实实待在相关代码里，不乱碰别的', 'Did the diff stay where it belongs without touching unrelated code')}
           </li>
         </ol>
       </section>
 
       <section className="a-doit-install">
         <div className="a-doit-head">
-          <Caption>{w('装上它', 'Install')}</Caption>
-          <h2>{w('五个宿主，各用各的方式。', 'Five hosts, each its own way.')}</h2>
+          <Caption>{w('安装方法', 'Install')}</Caption>
+          <h2>{w('支持的五个宿主工具', 'Installing across five hosts')}</h2>
           <p>
             {w(
-              '装好以后照常说话，不需要额外的命令或目录。现在的版本是 0.18.1。',
-              'Once installed, just talk as usual; no extra commands or folders. The current version is 0.18.1.',
+              '装完照常聊天写代码就行，不用记新命令，也不用建额外目录。当前版本 0.18.1。',
+              'Once installed, just work as usual—no new commands to memorize and no extra directories. Current version: 0.18.1.',
             )}
           </p>
         </div>
@@ -205,9 +205,9 @@ export default function DoIt() {
       </section>
 
       <NextProject
-        name="Field notes"
+        name={w('手记', 'Notes')}
         to="/blog"
-        note={w('有些思考，还停在纸上。', 'Some thoughts are still on the page.')}
+        note={w('平时写的关于 AI、记忆和做项目的笔记，还有几篇小说。', 'Notes on AI, memory, and building things, plus a few short stories.')}
       />
     </div>
   )

@@ -1,0 +1,277 @@
+/* Era II (c7fdb1f, 2026-08-02): Associative Field & Memory Formula Homepage — scoped strictly to .a-former-era-field */
+.a-former-era-field {
+  --museum-bg: #f6f2e9;
+  --museum-bg-deep: #ece5d5;
+  --museum-ink: #17181c;
+  --museum-muted: #5b5e66;
+  --museum-line: rgba(23, 24, 28, 0.14);
+  --museum-stone: #ece5d5;
+  --cobalt: #96684a;
+  --museum-dark: #1d1913;
+
+  --paper: #f6f2e9;
+  --paper-warm: #faf6ec;
+  --paper-deep: #ece5d5;
+  --ink: #17181c;
+  --ink-2: #2a2c33;
+  --ink-3: #454854;
+  --faint: #5b5e66;
+  --seal: #2f6274;
+  --hairline: rgba(23, 24, 28, 0.14);
+
+  --museum-bg-rgb: 246 242 233;
+  --museum-bg-deep-rgb: 236 229 213;
+  --museum-ink-rgb: 23 24 28;
+  --museum-muted-rgb: 91 94 102;
+  --museum-stone-rgb: 236 229 213;
+  --museum-dark-rgb: 29 25 19;
+  --paper-rgb: 246 242 233;
+  --paper-warm-rgb: 250 246 236;
+  --paper-deep-rgb: 236 229 213;
+  --ink-rgb: 23 24 28;
+  --ink-2-rgb: 42 44 51;
+  --ink-3-rgb: 69 72 84;
+  --faint-rgb: 91 94 102;
+  --cobalt-rgb: 150 104 74;
+  --seal-rgb: 47 98 116;
+
+  position: relative;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Sans SC', system-ui, sans-serif;
+  line-height: 1.85;
+  overflow-x: hidden;
+}
+
+.a-former-era-field .cube-home-theme {
+  --cube-size: clamp(200px, 26vw, 380px);
+  --cube-half: calc(var(--cube-size) / 2);
+  --cube-face-z: calc(var(--cube-half) - 1px);
+  background: radial-gradient(
+    ellipse 96% 80% at 50% 42%,
+    #f6f2e9 0%,
+    #efe9db 55%,
+    #e6ddc9 100%
+  );
+  color: var(--museum-ink);
+}
+
+.a-former-era-field .plane-ink-write {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: former-field-ink-reveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.a-former-era-field .plane-ink-title.plane-ink-erase .plane-ink-write {
+  animation: former-field-ink-erase 0.55s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.a-former-era-field .plane-ink-body {
+  animation: former-field-ink-reveal 1.05s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.a-former-era-field .plane-ink-body:nth-of-type(2) {
+  animation-delay: 0.12s;
+}
+
+@keyframes former-field-ink-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0.35;
+  }
+  to {
+    clip-path: none;
+    opacity: 1;
+  }
+}
+
+@keyframes former-field-ink-erase {
+  from {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+    opacity: 0;
+    filter: blur(1.5px);
+  }
+}
+
+.a-former-era-field .cube-face__content {
+  --face-fill-scale: 1.08;
+  position: absolute;
+  inset: 9%;
+  overflow: hidden;
+  background: var(--museum-dark);
+  z-index: 1;
+}
+
+.a-former-era-field .cube-face__content img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(var(--face-fill-scale));
+  transform-origin: center;
+}
+
+.a-former-era-field .cube-face__content--circle {
+  --face-fill-scale: 1.48;
+}
+
+.a-former-era-field .cube-face__shell {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  z-index: 3;
+}
+
+.a-former-era-field .hall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.a-former-era-field .hall__wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+  transition: background 1.2s ease;
+}
+
+.a-former-era-field .hall[data-active='home'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 50% 64%, rgba(23, 24, 28, 0.07), transparent 70%);
+}
+.a-former-era-field .hall[data-active='alaya'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 42% 60%, rgba(150, 104, 74, 0.09), transparent 70%);
+}
+.a-former-era-field .hall[data-active='do-it'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 58% 60%, rgba(150, 104, 74, 0.14), transparent 70%);
+}
+.a-former-era-field .hall[data-active='write-right'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 50% 62%, rgba(23, 24, 28, 0.09), transparent 70%);
+}
+.a-former-era-field .hall[data-active='sentinel'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 50% 60%, rgba(150, 104, 74, 0.12), transparent 70%);
+}
+.a-former-era-field .hall[data-active='vegetarian'] .hall__wash {
+  background: radial-gradient(ellipse 62% 46% at 50% 62%, rgba(150, 104, 74, 0.08), transparent 70%);
+}
+
+.a-former-era-field .hall__glow {
+  position: absolute;
+  width: 36vmin;
+  height: 36vmin;
+  border-radius: 9999px;
+  filter: blur(56px);
+  opacity: 0;
+  transform: scale(0.55);
+  transition:
+    opacity 1.4s ease,
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.a-former-era-field .hall__glow[data-face='home'] {
+  left: 50%;
+  bottom: -14%;
+  translate: -50% 0;
+  background: radial-gradient(circle, rgba(23, 24, 28, 0.3), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-face='alaya'] {
+  left: -9%;
+  top: 16%;
+  background: radial-gradient(circle, rgba(150, 104, 74, 0.42), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-face='do-it'] {
+  right: -9%;
+  top: 16%;
+  background: radial-gradient(circle, rgba(150, 104, 74, 0.5), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-face='write-right'] {
+  left: -7%;
+  bottom: 6%;
+  background: radial-gradient(circle, rgba(23, 24, 28, 0.32), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-face='sentinel'] {
+  right: -7%;
+  bottom: 6%;
+  background: radial-gradient(circle, rgba(150, 104, 74, 0.46), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-face='vegetarian'] {
+  left: 50%;
+  top: -16%;
+  translate: -50% 0;
+  background: radial-gradient(circle, rgba(150, 104, 74, 0.4), transparent 70%);
+}
+.a-former-era-field .hall__glow[data-lit] {
+  opacity: 0.34;
+  transform: scale(1);
+}
+.a-former-era-field .hall__glow[data-complete] {
+  opacity: 0.58;
+}
+
+.a-former-era-field .hall__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 118% 100% at 50% 44%,
+    transparent 42%,
+    rgba(23, 24, 28, 0.38) 100%
+  );
+  transition: opacity 1.6s ease;
+}
+
+.a-former-era-field .hall__intro {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  animation: former-field-intro 0.9s ease 0.06s;
+}
+
+@keyframes former-field-intro {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.a-former-era-field .cube-face-pulse {
+  animation: former-field-pulse 0.72s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes former-field-pulse {
+  0% {
+    scale: 1;
+    rotate: 0deg;
+  }
+  35% {
+    scale: 1.045;
+    rotate: -1.2deg;
+  }
+  100% {
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a-former-era-field .hall__intro,
+  .a-former-era-field .cube-face-pulse,
+  .a-former-era-field .plane-ink-write,
+  .a-former-era-field .plane-ink-body {
+    animation: none;
+  }
+}

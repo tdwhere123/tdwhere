@@ -14,8 +14,8 @@ export const projects: Project[] = [
     name: 'Alaya',
     kind: ['Agent 记忆', 'Agent memory'],
     line: [
-      '一个给 AI agent 用的长期记忆系统：对话怎样被留下、彼此关联，并在需要时带着出处回来。',
-      'A long-term memory system for AI agents: how conversations are kept and connected, and how they come back, with their sources, when needed.',
+      '给 AI agent 做的长期记忆系统：管好什么该记、什么该忘，召回时能带回原始出处。',
+      'A long-term memory system for AI agents: deciding what to keep or forget, and bringing back original sources on recall.',
     ],
   },
   {
@@ -24,8 +24,8 @@ export const projects: Project[] = [
     name: 'do-it',
     kind: ['Agent 插件', 'Agent plugin'],
     line: [
-      '给编程 agent 的一组技能：只在要紧的地方提醒它，并要求它拿证据说明自己做完了。',
-      'A set of skills for coding agents: it speaks up only where it matters, and asks for evidence before work is called done.',
+      '给编程 agent 用的轻量插件：不塞复杂流程，只在关键节点提醒它改对地方、拿实测结果交差。',
+      'A lightweight plugin for coding agents: no heavy workflow, just targeted checks so it fixes the right layer and backs up “done” with real test results.',
     ],
   },
   {
@@ -35,15 +35,15 @@ export const projects: Project[] = [
     name: 'SENTINEL',
     kind: ['叙事游戏', 'Narrative game'],
     line: [
-      '你是最后一位人类审查员，要在天亮前写下一次停电的正式记录。所有信息都来自一台机器。',
-      'As the last human reviewer, you have until dawn to write the record of an outage. Everything you know comes from a machine.',
+      '半夜停电后，你作为最后一名人类审查员要在天亮前写出正式记录，而你能查到的资料全来自那台机器。',
+      'After a midnight blackout, you’re the last human reviewer tasked with writing the official report before dawn—using records supplied entirely by the machine itself.',
     ],
   },
   {
     to: '/playground#veggie',
     art: 'landscape',
     name: 'Vegetarian-card',
-    kind: ['产品尝试', 'Product sketch'],
-    line: ['一个素食卡片小产品的早期尝试。', 'An early sketch of a small vegetarian recipe-card product.'],
+    kind: ['早期尝试', 'Early sketch'],
+    line: ['最早折腾过的一个素食菜谱卡片小原型。', 'An early prototype for a small vegetarian recipe-card app.'],
   },
 ]

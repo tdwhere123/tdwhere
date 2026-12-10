@@ -1,0 +1,71 @@
+/* Center-ignition 3D paper-burn reveal transition between notes (shell/BurnLayer.tsx). */
+.a-burn-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  visibility: hidden;
+  contain: layout style;
+}
+.a-burn-stage[data-on='true'] {
+  visibility: visible;
+  pointer-events: auto;
+}
+.a-burn-stage[data-settling='true'] {
+  pointer-events: none;
+}
+
+/* Frozen outgoing article sheet, clipped by a live evenodd keyhole revealing the incoming page underneath. */
+.a-burn-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  background: var(--a-notes-desk, #ebe4d6);
+  will-change: clip-path;
+}
+.a-burn-sheet[data-on='true'] {
+  visibility: visible;
+}
+.a-burn-sheet [data-rise],
+.a-burn-sheet [data-fade] {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.a-burn-sheet *,
+.a-burn-sheet *::before,
+.a-burn-sheet *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.a-burn-mover {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+/* WebGL2 3D-lit curled cotton paper, fractal char lace, and flame canvas (sits below .a-nav z-index: 60). */
+.a-burn {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 59;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateZ(0);
+}
+.a-burn[data-on='true'] {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a-burn-stage,
+  .a-burn-sheet,
+  .a-burn {
+    display: none;
+  }
+}

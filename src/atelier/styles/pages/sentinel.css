@@ -1,6 +1,6 @@
-/* SENTINEL: a painted 3D machine on the page; switched on, its screen opens to the window. */
+/* SENTINEL: a painted 3D machine on paper, a warm linen notes chapter, and a full-screen desk. */
 .a-sentinel {
-  padding: 0 6vw 4vh;
+  padding: 0;
 }
 .a-sentinel-hero {
   display: grid;
@@ -8,52 +8,65 @@
   gap: 4vw;
   align-items: center;
   min-height: calc(92svh - 76px);
-  padding: 8vh 0 6vh;
+  padding: 8vh 6vw 8vh;
+  background: var(--a-paper);
 }
 .a-sentinel-hero h1 {
   margin-top: 28px;
-  font: 500 clamp(64px, 9vw, 150px) / 0.95 var(--a-serif);
+  font: 500 clamp(68px, 9.6vw, 160px) / 0.94 var(--a-serif);
   letter-spacing: -0.04em;
 }
 .a-sentinel-lead {
-  margin-top: 16px;
-  font: 400 clamp(24px, 2.5vw, 38px) / 1.4 var(--a-cn);
+  margin-top: 18px;
+  font: 700 clamp(26px, 2.8vw, 42px) / 1.36 var(--a-cn);
 }
 .a-sentinel-lead em {
   font-style: normal;
   color: var(--a-pigment);
 }
 .a-sentinel-copy > p:not(.a-caption, .a-sentinel-lead) {
-  max-width: 400px;
+  max-width: 420px;
   margin-top: 22px;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.95;
 }
+/* full-bleed warm linen chapter with borderless cotton-paper cards */
 .a-sentinel-notes {
-  padding-top: 12vh;
+  padding: clamp(92px, 12vh, 136px) 6vw clamp(100px, 13vh, 148px);
+  background: var(--a-linen-soft);
 }
 .a-sentinel-notes ol {
+  list-style: none;
+  padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4vw;
-  margin-top: 36px;
+  gap: 24px;
+  margin: 42px 0 0;
+}
+.a-sentinel-notes li {
+  padding: 34px 30px 32px;
+  border-radius: 20px;
+  background: rgba(251, 247, 239, 0.74);
 }
 .a-sentinel-notes li > span {
-  font: 400 11px var(--a-mono);
-  color: var(--a-muted);
+  font: 400 12px/1 var(--a-mono);
+  letter-spacing: 0.08em;
+  color: var(--a-pigment);
 }
 .a-sentinel-notes strong {
   display: block;
-  margin: 10px 0 12px;
-  font: 400 28px / 1.25 var(--a-cn);
+  margin: 14px 0 14px;
+  font: 700 clamp(24px, 2.3vw, 32px) / 1.3 var(--a-cn);
+  color: var(--a-ink);
 }
 .a-sentinel-notes p {
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.95;
+  color: #324159;
 }
 .a-sentinel-coda {
-  margin-top: 8vh;
-  font-size: 12px;
+  margin-top: 52px;
+  font-size: 13px;
   color: var(--a-muted);
 }
 
@@ -767,11 +780,14 @@ body:has(> .a-desk[data-open]) .a-wet {
   .a-sentinel-hero {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
-    padding: 6vh 0 4vh;
+    padding: 6vh 6% 5vh;
+  }
+  .a-sentinel-notes {
+    padding: 68px 6% 78px;
   }
   .a-sentinel-notes ol {
     grid-template-columns: minmax(0, 1fr);
-    gap: 34px;
+    gap: 20px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -807,16 +823,19 @@ body:has(> .a-desk[data-open]) .a-wet {
   }
   .a-about-questions {
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    padding: 70px 7%;
+    gap: 24px;
+    padding: 76px 7% 86px;
   }
   .a-about-questions > .a-about-label {
-    margin-bottom: 0;
+    margin-bottom: 10px;
+  }
+  .a-about-questions article {
+    padding: 28px 24px 26px;
   }
   .a-about-method {
     grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
-    padding: 70px 7% 90px;
+    gap: 32px;
+    padding: 76px 7% 92px;
   }
   .a-archive {
     padding: 20px 6% 80px;

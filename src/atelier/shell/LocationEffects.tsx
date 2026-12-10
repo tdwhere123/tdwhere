@@ -1,8 +1,15 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { jumpTo } from '../motion'
+import { recordRouteMemory } from '../pigmentMemory'
+import { setSoundRoute } from '../soundscape'
+
 export default function LocationEffects() {
-  const { pathname, hash } = useLocation()
+  const { pathname, search, hash } = useLocation()
+  useEffect(() => {
+    recordRouteMemory(pathname, search)
+    setSoundRoute(pathname)
+  }, [pathname, search])
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -26,8 +33,9 @@ export default function LocationEffects() {
       }
     } else jumpTo(0)
     if (pathname.startsWith('/film/')) document.title = 'Film · 阿黄'
+    else if (pathname.startsWith('/former/')) document.title = '旧址 · 阿黄'
     else if (!pathname.startsWith('/blog/'))
-      document.title = `${({ '/': 'tdwhere', '/projects': 'Projects', '/film': 'Film', '/alaya': 'Alaya', '/do-it': 'do-it', '/sentinel': 'SENTINEL', '/about': 'About', '/blog': 'Notes', '/playground': 'Elsewhere' } as Record<string, string>)[pathname] || '404'} · 阿黄`
+      document.title = `${({ '/': 'tdwhere', '/projects': 'Projects', '/film': 'Film', '/alaya': 'Alaya', '/do-it': 'do-it', '/sentinel': 'SENTINEL', '/about': 'About', '/blog': 'Notes', '/former': '旧址', '/playground': 'Elsewhere' } as Record<string, string>)[pathname] || '404'} · 阿黄`
     return () => {
       if (timer) clearTimeout(timer)
       observer?.disconnect()

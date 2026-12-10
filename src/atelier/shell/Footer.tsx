@@ -42,8 +42,8 @@ export default function Footer() {
             {status === 'copied'
               ? w('已复制', 'Copied')
               : status === 'error'
-                ? w('请使用邮箱链接。', 'Please use the email link.')
-                : w('想法、项目，或者只是聊聊。', 'Ideas, projects, or just a conversation.')}
+                ? w('复制失败，直接点邮箱链接就行。', 'Couldn’t copy—just click the email link.')
+                : w('有想法、聊项目，或者随便打个招呼都行。', 'Got an idea, want to talk about a project, or just say hi.')}
           </small>
         </div>
       </div>

@@ -10,15 +10,18 @@ import Footer from './Footer'
 import HomeFrame from './HomeFrame'
 import Opening from './Opening'
 import BurnLayer from './BurnLayer'
+import { onBurn } from './burn'
+import { recordPigmentImprint } from '../pigmentMemory'
+import { playFoley } from '../soundscape'
 import { decideOpening, useOpened } from './opening'
 
 type Tone = 'night' | 'paper'
 /** Pages under the shell may override the tone while they are mounted (null hands it back). */
 export type ShellContext = { setTone: (tone: Tone | null) => void }
 
-/** Pages set in the dark: the memory project, the film, and the notes, where the paper burns. */
+/** Pages set in the dark: the memory project and the film room. */
 const dark = (path: string) =>
-  path === '/alaya' || path === '/film' || path.startsWith('/film/') || path === '/blog' || path.startsWith('/blog/')
+  path === '/alaya' || path === '/film' || path.startsWith('/film/')
 /** The tide runs up the painting (TIDE_MS in paint/presets.ts), then the page is left to itself. */
 const PART_MS = TIDE_MS + 120
 
@@ -47,6 +50,14 @@ export default function Shell() {
   const tone = override ?? (dark(pathname) ? 'night' : 'paper')
   const main = useRef<HTMLElement>(null)
   useEffect(() => startSmoothScroll(), [])
+  useEffect(
+    () =>
+      onBurn(() => {
+        recordPigmentImprint('burn')
+        playFoley('burn')
+      }),
+    [],
+  )
   // Leaving home by any way at all keeps the painting up for one more moment,
   // over the page that has already arrived, and the tide takes it away.
   const [parting, setParting] = useState(false),

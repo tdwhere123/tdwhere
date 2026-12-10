@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { Pause, Play, RotateCcw, ArrowRight, ChevronDown } from 'lucide-react'
 import { evidence, recallFixture, type QueryId } from '../model'
 import { useSequence, useWords } from '../hooks'
-import { Art, Caption, DemoNote } from './Primitives'
-import { paint } from '../paint/bus'
-import { Constellation } from './Constellation'
+import { Caption, DemoNote } from './Primitives'
+import { Constellation, type ConstellationHandle } from './Constellation'
+import {
+  QUERY_APERTURE_SCREEN,
+  mapEvidenceToScreen,
+  type ScreenPercent,
+} from '../memory/glassStrata'
 
 function QuestionField({
   label,
@@ -44,7 +54,7 @@ function QuestionField({
         aria-expanded={open}
         aria-haspopup="listbox"
         data-testid="memory-query"
-        onClick={() => setOpen((open) => !open)}
+        onClick={() => setOpen((isOpen) => !isOpen)}
       >
         {current?.label}
         <ChevronDown size={14} aria-hidden="true" />
@@ -72,66 +82,125 @@ function QuestionField({
   )
 }
 
-function recallLight(map: HTMLElement | null, x: number, y: number, amount: number, radius: number) {
-  if (!map) return
-  const r = map.getBoundingClientRect()
-  paint('memory', { type: 'pulse', x: r.left + r.width * x, y: r.top + r.height * y, amount, radius })
-}
-
 const stages: [string, string][] = [
-  ['提出问题', 'A question'],
-  ['界定范围', 'A finite field'],
-  ['激活线索', 'Activation'],
-  ['关联展开', 'Propagation'],
-  ['选择证据', 'Selection'],
+  ['提出问题', 'Question'],
+  ['划定范围', 'Scope'],
+  ['激活候选', 'Candidates'],
+  ['关联展开', 'Links'],
+  ['预算筛选', 'Budget'],
 ]
+
 const explanations: [string, string][] = [
   [
-    '问题改变了，值得带回的过去也会改变。先选择下方的问题。',
-    'A different question calls for a different past. Choose a question below.',
+    '先定下这次要回答的问题。问题一换，后面能对得上的记录就不一样。',
+    'Start with the question at hand. Different questions pull different records into scope.',
   ],
   [
-    '先限定这次可以查看的记忆，不把所有历史都塞进上下文。',
-    'Define the memories this request may inspect, rather than loading all history.',
+    '把已经作废的记录（比如“旧立方体导航”）推到焦外，只把当前还有效的留在焦段内。',
+    'Push superseded records (like “Old cube navigation”) out of focus so only current records stay inside the focal bracket.',
   ],
   [
-    '与问题直接有关的线索开始亮起。亮起只是候选，不代表已被采用。',
-    'Directly related clues light up. Activation creates a candidate, not a verdict.',
+    '和当前问题直接相关的有效记录先亮起暖光。它们只是候选，还不等于最终采用。',
+    'Current records matching the question catch warm light as candidates—not yet chosen for context.',
   ],
   [
-    '沿已有关系找到相邻证据；关联展开有边界，而不是无限扩散。',
-    'Existing relations lead to neighboring evidence. Expansion is bounded, not unlimited.',
+    '顺着已有关系拉出相邻记录，看看哪些线索互相支撑；展开有边界，不会无限扩散。',
+    'Follow existing links between related plates to see what supports what, within bounded hops.',
   ],
   [
-    '在预算内选出当前有效、互相补充的证据，连同来源一起返回。',
-    'Select current, complementary evidence within a budget, and return it with its sources.',
+    '按上下文预算只把最互补的几条拉进清晰焦面，并带上出处。拖动滑块可以改预算上限。',
+    'Pull only the highest-gain, non-redundant records into sharp focus within budget, carrying their sources. Drag the slider to change the cap.',
   ],
 ]
+
 export default function MemoryScene() {
   const w = useWords(),
     seq = useSequence(5)
   const [query, setQuery] = useState<QueryId>('design'),
     [budget, setBudget] = useState(3),
-    [inspected, inspect] = useState('canvas')
+    [inspected, inspect] = useState('canvas'),
+    [hoveredPlate, setHoveredPlate] = useState<string | null>(null)
+  const [slidePositions, setSlidePositions] = useState<Record<string, ScreenPercent>>({})
   const result = recallFixture(query, budget),
     note = evidence.find((e) => e.id === inspected)!
   const map = useRef<HTMLDivElement>(null)
-  const step = seq.step
-  useEffect(() => {
-    if (step < 2) return
-    const { candidates, selected } = recallFixture(query, budget)
-    if (step === 4)
-      selected.forEach((e) => recallLight(map.current, e.x, e.y, 1, 0.08))
-    else
-      candidates
-        .filter((e) => e.current)
-        .forEach((e) => recallLight(map.current, e.x, e.y, step === 3 ? 0.55 : 0.35, 0.06))
-  }, [step, query, budget])
-  const labels: Record<QueryId, [string, string]> = {
-    design: ['这次设计保留什么？', 'What should this design keep?'],
-    ship: ['部署前需要检查什么？', 'What matters before shipping?'],
-    access: ['手机和键盘如何访问？', 'What about touch and keyboard?'],
+  const fieldRef = useRef<ConstellationHandle | null>(null)
+  const labelEls = useRef<Record<string, HTMLButtonElement | null>>({})
+  const lastDomPos = useRef<Record<string, { left: number; top: number }>>({})
+
+  const handlePositions = useCallback((positions: Record<string, ScreenPercent>) => {
+    lastDomPos.current = {}
+    setSlidePositions(positions)
+  }, [])
+
+  // Direct 60fps DOM pinning for HTML slide labels during 3D Z-gliding and camera parallax.
+  const handleFrameProject = useCallback((positions: Record<string, ScreenPercent>) => {
+    const cache = lastDomPos.current
+    for (const id in positions) {
+      const btn = labelEls.current[id]
+      if (!btn) continue
+      const p = positions[id]
+      const prev = cache[id]
+      if (
+        prev
+        && Math.abs(p.left - prev.left) <= 0.02
+        && Math.abs(p.top - prev.top) <= 0.02
+      ) {
+        continue
+      }
+      if (prev) {
+        prev.left = p.left
+        prev.top = p.top
+      } else {
+        cache[id] = { left: p.left, top: p.top }
+      }
+      btn.style.left = `${p.left.toFixed(2)}%`
+      btn.style.top = `${p.top.toFixed(2)}%`
+    }
+  }, [])
+
+  const normalizedPoint = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const el = map.current
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return null
+    const nx = (event.clientX - rect.left) / rect.width
+    const ny = (event.clientY - rect.top) / rect.height
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return null
+    return { nx, ny }
   }
+
+  const onMapPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('.a-memory-inspector')) {
+      fieldRef.current?.pointerAt(0.5, 0.5, false)
+      setHoveredPlate(null)
+      return
+    }
+    const pt = normalizedPoint(event)
+    if (!pt) return
+    const hit = fieldRef.current?.pointerAt(pt.nx, pt.ny, true) ?? null
+    setHoveredPlate((prev) => (prev === hit ? prev : hit))
+  }
+
+  const onMapPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, .a-memory-inspector')) return
+    const pt = normalizedPoint(event)
+    if (!pt) return
+    const hit = fieldRef.current?.pickAt(pt.nx, pt.ny)
+    if (hit) {
+      inspect(hit)
+      fieldRef.current?.focusSlide(hit, 1)
+    }
+  }
+
+  const labels: Record<QueryId, [string, string]> = {
+    design: ['这次设计要保留什么？', 'What should this design keep?'],
+    ship: ['上线前要检查哪些事？', 'What needs checking before shipping?'],
+    access: ['手机和键盘访问怎么保证？', 'How do touch and keyboard work?'],
+  }
+
   return (
     <div
       className="a-memory-scene"
@@ -140,59 +209,98 @@ export default function MemoryScene() {
     >
       <div className="a-memory-header">
         <Caption>
-          {w('联想召回 / 机制习作', 'Associative recall / a mechanism study')}
+          {w('召回过程 · 9 条样例', 'Recall flow · 9 fixture records')}
         </Caption>
         <span className="a-micro">
-          {w('探索中的方向', 'A research direction')}
+          {w('点任意底片查看原文与出处', 'Click any glass plate for text & source')}
         </span>
       </div>
-      <div className="a-memory-map" ref={map}>
-        <Art name="pigment" channel="memory" className="a-nebula-art" />
-        <div className="a-orbit a-orbit-one" aria-hidden="true" />
-        <div className="a-orbit a-orbit-two" aria-hidden="true" />
-        <Constellation query={query} stage={seq.step} budget={budget} />
-        <span className="a-field-word" aria-hidden="true">
-          remember.
+      <div
+        className="a-memory-map"
+        ref={map}
+        data-hovering={hoveredPlate ? 'true' : undefined}
+        onPointerMove={onMapPointerMove}
+        onPointerLeave={() => {
+          fieldRef.current?.pointerAt(0.5, 0.5, false)
+          setHoveredPlate(null)
+        }}
+        onPointerDown={onMapPointerDown}
+      >
+        <Constellation
+          query={query}
+          stage={seq.step}
+          budget={budget}
+          inspected={inspected}
+          fieldRef={fieldRef}
+          onSlidePositions={handlePositions}
+          onFrameProject={handleFrameProject}
+        />
+        <span
+          className="a-query-locus"
+          style={{
+            left: `${QUERY_APERTURE_SCREEN.x * 100}%`,
+            top: `${QUERY_APERTURE_SCREEN.y * 100}%`,
+          }}
+          aria-hidden="true"
+        >
+          Q
         </span>
-        {evidence.map((e) => (
-          <button
-            key={e.id}
-            className="a-star-label"
-            style={{ left: `${e.x * 100}%`, top: `${e.y * 100}%` }}
-            onClick={() => {
-              inspect(e.id)
-              recallLight(map.current, e.x, e.y, e.current ? 0.8 : 0.25, 0.05)
-            }}
-            aria-pressed={inspected === e.id}
-            data-selected={
-              seq.step === 4 && result.selected.some((n) => n.id === e.id)
-            }
-            data-active={seq.step >= 2 && e.query.includes(query) && e.current}
-            data-stale={!e.current}
-            aria-label={w(...e.title)}
-          >
-            <span />
-            {w(...e.title)}
-          </button>
-        ))}
+        {evidence.map((e, idx) => {
+          const pos = slidePositions[e.id]
+          const fallbackPt = mapEvidenceToScreen(e, 1.6)
+          const left = pos ? pos.left : fallbackPt.x * 100
+          const top = pos ? pos.top : Math.min(92, fallbackPt.y * 100 + 6.4)
+          const isSelected =
+            seq.step === 4 && result.selected.some((n) => n.id === e.id)
+          const isActive = seq.step >= 2 && e.query.includes(query) && e.current
+          return (
+            <button
+              key={e.id}
+              ref={(el) => {
+                labelEls.current[e.id] = el
+              }}
+              type="button"
+              className="a-star-label"
+              style={{ left: `${left}%`, top: `${top}%` }}
+              onClick={() => {
+                inspect(e.id)
+                fieldRef.current?.focusSlide(e.id, e.current ? 1.0 : 0.55)
+              }}
+              onPointerEnter={() => {
+                fieldRef.current?.focusSlide(e.id, e.current ? 0.52 : 0.3)
+              }}
+              aria-pressed={inspected === e.id}
+              data-selected={isSelected}
+              data-active={isActive}
+              data-stale={!e.current}
+              data-hovered={hoveredPlate === e.id || undefined}
+              aria-label={w(...e.title)}
+            >
+              <span className="a-slide-index" aria-hidden="true">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
+              {w(...e.title)}
+            </button>
+          )
+        })}
         <aside className="a-memory-inspector" aria-live="polite">
           <span className="a-micro">
-            {w('一条记忆', 'A memory')} /{' '}
             {note.current
               ? w('当前有效', 'Current')
-              : w('已被替代', 'Superseded')}
+              : w('已被替代', 'Superseded')}{' '}
+            · {w('权重', 'Weight')} {note.weight}
           </span>
           <h4>{w(...note.title)}</h4>
           <p>{w(...note.body)}</p>
           <small>
-            {w('来源：', 'Source: ')}
+            {w('出处：', 'Source: ')}
             {w(...note.source)}
           </small>
         </aside>
       </div>
       <div className="a-memory-console">
         <QuestionField
-          label={w('现在的问题', 'The present question')}
+          label={w('当前问题', 'Question')}
           value={query}
           options={(Object.keys(labels) as QueryId[]).map((id) => ({
             id,
@@ -204,7 +312,7 @@ export default function MemoryScene() {
           }}
         />
         <label className="a-budget">
-          {w('证据预算', 'Evidence budget')} <output>{budget}</output>
+          {w('上下文预算', 'Context budget')} <output>{budget}</output>
           <input
             type="range"
             min="1"
@@ -212,23 +320,28 @@ export default function MemoryScene() {
             value={budget}
             onChange={(e) => setBudget(Number(e.target.value))}
             aria-label={w(
-              '最多返回的证据条数',
-              'Maximum returned evidence count',
+              '最多放进上下文的证据条数',
+              'Maximum records allowed into context',
             )}
           />
         </label>
         <div className="a-playback">
           <button
+            type="button"
             onClick={seq.play}
             aria-label={
-              seq.playing ? w('暂停演示', 'Pause') : w('播放演示', 'Play')
+              seq.playing ? w('暂停演示', 'Pause') : w('自动播放演示', 'Play')
             }
             data-testid="memory-play"
           >
             {seq.playing ? <Pause size={16} /> : <Play size={16} />}
-            {seq.playing ? w('暂停', 'Pause') : w('走一遍', 'Trace it')}
+            {seq.playing ? w('暂停', 'Pause') : w('自动播放', 'Play')}
           </button>
-          <button onClick={seq.reset} aria-label={w('重置演示', 'Reset')}>
+          <button
+            type="button"
+            onClick={seq.reset}
+            aria-label={w('重置演示', 'Reset')}
+          >
             <RotateCcw size={15} />
           </button>
         </div>
@@ -236,11 +349,12 @@ export default function MemoryScene() {
       <div
         className="a-stages"
         role="group"
-        aria-label={w('召回过程', 'Recall stages')}
+        aria-label={w('召回步骤', 'Recall stages')}
       >
         {stages.map((s, i) => (
           <button
             key={s[1]}
+            type="button"
             aria-pressed={seq.step === i}
             onClick={() => {
               seq.pause()
@@ -248,7 +362,7 @@ export default function MemoryScene() {
             }}
             data-testid={`memory-stage-${i}`}
           >
-            <span>0{i + 1}</span>
+            <span>{i + 1}</span>
             {w(...s)}
           </button>
         ))}
@@ -266,8 +380,12 @@ export default function MemoryScene() {
               {result.selected.map((e) => (
                 <button
                   key={e.id}
+                  type="button"
                   data-evidence={e.id}
-                  onClick={() => inspect(e.id)}
+                  onClick={() => {
+                    inspect(e.id)
+                    fieldRef.current?.focusSlide(e.id, 1.0)
+                  }}
                 >
                   {w(...e.title)}
                 </button>
@@ -276,8 +394,8 @@ export default function MemoryScene() {
           ) : (
             <span>
               {w(
-                '选择证据后，结果会留在这里。',
-                'The selected evidence will appear here.',
+                '走到第 5 步，最终进上下文的记录会列在这里。',
+                'Step to stage 5 to see the records kept for context.',
               )}
             </span>
           )}

@@ -18,8 +18,10 @@ export type PaintSignal =
   | { type: 'part'; y: number | null }
   /** How much of the painting is laid on the paper (the opening); `at` sets it outright. */
   | { type: 'reveal'; value: number; at?: number; paper?: Rgb }
-  /** How far under the surface the view has sunk, 0..1. */
+  /** How far under the surface / zoomed into the canvas the view has travelled, 0..1. */
   | { type: 'depth'; value: number }
+  /** Normalized (-1..1) viewport camera pan for zoomed paintings. */
+  | { type: 'pan'; x: number; y: number }
   | {
       type: 'mark'
       id: string

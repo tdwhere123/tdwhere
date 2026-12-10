@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Menu, X } from 'lucide-react'
+import { AudioLines, Menu, X } from 'lucide-react'
 import { useLang } from '@/context/LangContext'
 import { useWords } from '../hooks'
+import { toggleSoundscape, useSoundscape } from '../soundscape'
 export default function Navigation() {
   const w = useWords(),
     { lang, setLang, t } = useLang(),
+    sound = useSoundscape(),
     [open, setOpen] = useState(false),
     button = useRef<HTMLButtonElement>(null),
     header = useRef<HTMLElement>(null)
@@ -64,6 +66,7 @@ export default function Navigation() {
           ['/projects', w('项目', 'Projects')],
           ['/film', w('胶片', 'Film')],
           ['/blog', w('手记', 'Notes')],
+          ['/former', w('旧址', 'Former sites')],
           ['/about', w('关于', 'About')],
         ].map(([to, label]) => (
           <NavLink
@@ -82,6 +85,24 @@ export default function Navigation() {
             <span>GitHub</span>
           </span>
         </a>
+        {sound.supported && (
+          <button
+            type="button"
+            className="a-sound-toggle"
+            aria-pressed={sound.enabled}
+            aria-label={w(
+              sound.enabled ? '关闭环境海浪声' : '开启环境海浪声',
+              sound.enabled ? 'Mute ambient sea sound' : 'Enable ambient sea sound',
+            )}
+            title={w(
+              sound.enabled ? '关闭海浪与触感声' : '开启海浪与触感声',
+              sound.enabled ? 'Mute coastal soundscape' : 'Enable coastal soundscape',
+            )}
+            onClick={() => void toggleSoundscape()}
+          >
+            <AudioLines size={15} aria-hidden="true" />
+          </button>
+        )}
         <div className="a-language" role="group" aria-label="Language / 语言">
           <button aria-pressed={lang === 'zh'} onClick={() => setLang('zh')}>
             中
