@@ -1,0 +1,7 @@
+tdwhere · 从正方体进入房间
+
+请在解压后的 Site 目录下运行 python3 preview.py（Windows 可用 py preview.py），用浏览器打开终端显示的本机地址。需要 Python 3 和支持 WebGL 2 的浏览器。按 Ctrl+C 停止本地服务。
+
+横向拖动切换面，点击靠近，再点一次穿过开口。途中轻点画面或按 Esc 退回。开启“减少动态效果”时直接打开链接。浏览器后退回到刚才的房间。
+
+预览入口在根路径，原站页面位于 /tdwhere/。Alaya、SENTINEL 和 do-it 使用本地构建，Exodus 链接至 GitHub。原站远程字体与外链需要网络。

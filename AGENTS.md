@@ -1,5 +1,11 @@
 # AGENTS.md
 
+## tdwhere 三维场景与美术
+
+设计研究、作品叙事、界面、动效和三维制作使用 [tdwhere-world](.agents/skills/tdwhere-world/SKILL.md)。当前任务确定内容与风格。docs/art 中的提案和历史样片仅在需要回顾对应研究时读取，不能当作新任务的默认画面。下面的开发说明记录现有网站行为。
+
+获准并行并且任务适合拆分时，可从 [.codex/agents](.codex/agents/) 选择相关角色。主智能体统一接口、集成与验收。
+
 ## Cursor Cloud specific instructions
 
 This is a client-side single-page app: React 19 + TypeScript + Vite 7, styled with Tailwind CSS v3. The live app lives in `src/atelier` (mounted from `src/main.tsx`). It is a bilingual (zh/en) personal portfolio site. There is no backend, database, or API — everything runs in the browser.

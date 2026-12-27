@@ -1,0 +1,4 @@
+interface:
+  display_name: "tdwhere · 设计与制作"
+  short_description: "从原作研究到旧稿试评、构图与交互取舍、三维制作和验收"
+  default_prompt: "使用 $tdwhere-world，按当前委托选择研究、评审或制作。结合可核对的证据给出下一步，保留有价值的部分。"

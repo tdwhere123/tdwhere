@@ -1,0 +1,56 @@
+@import '../../../src/atelier/styles/foundation.css';
+@import '../../../src/atelier/styles/projects.css';
+@import '../../../src/atelier/styles/memory.css';
+@import '../../../src/atelier/styles/doit.css';
+@import '../../../src/atelier/styles/responsive.css';
+@import '../../../src/atelier/styles/paint.css';
+@import '../../../src/atelier/styles/pages/sentinel.css';
+body {margin:0}
+button {border:none;padding:0;color:inherit;background:none}
+svg {display:block}
+a{color:inherit}
+.a-shell .homecoming{position:fixed;z-index:55;top:max(12px,env(safe-area-inset-top));left:calc(6vw - 12px);width:44px;height:44px;color:white;mix-blend-mode:difference;display:grid;place-items:center}
+.a-shell #content{padding:0}
+.a-shell #content :is(.a-doit-hero,.a-alaya-hero,.a-sentinel-hero){min-height:100svh;padding-top:max(78px,11vh)}
+.a-shell #content .a-sentinel-hero h1{font-size:clamp(46px,6.6vw,118px)}
+.exodus{min-height:100svh;isolation:isolate;position:relative;display:flex;align-items:center;background:#09192a;color:#fcf4dc;padding:96px 7vw}
+.exodus .water{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-1;mask-image:linear-gradient(101deg,transparent 1%,#0002 32%,#000b 70%,#000)}
+.exodus .copy{max-width:min(490px,47vw);text-wrap:pretty}
+.a-shell .exodus h1{font-size:clamp(50px,7.7vw,139px);line-height:1.34}
+.a-shell .exodus h2{font-size:clamp(21px,2vw,34px);font-weight:400;margin:1.5rem 0 .6rem}
+.a-shell .exodus p{font-size:clamp(15px,1.2vw,19px);line-height:2;max-width:28em}
+.exodus a{display:inline-flex;align-items:center;gap:6px;margin-top:2rem;border-bottom:1px solid currentColor;font:14px var(--a-mono);padding-bottom:4px}
+@media(max-width:700px){
+  .exodus .copy{max-width:100%}
+  .exodus .water{mask-image:linear-gradient(#0009,transparent 39%,#0001 70%,#0008)}
+  .a-shell #content .a-sentinel-hero h1{font-size:13vw}
+}
+/* Let the edge of the last camera view persist as the first page illustration. */
+#content .a-alaya-hero{height:auto;max-height:none}
+#content .a-alaya-hero h1{font-size:clamp(74px,12vw,188px);line-height:1.04;letter-spacing:-.055em;margin-top:clamp(42px,8vh,90px)}
+#content .a-alaya-hero h1 em{margin-top:clamp(44px,6.35vw,104px);font-size:clamp(20px,2.2vw,34px)}
+#content .a-doit-hero h1{font-size:clamp(80px,11vw,176px);line-height:1;margin-top:32px}
+#content .a-doit-hero > .a-art,#content .a-alaya-hero > .a-art{filter:opacity(.23)}
+.a-alaya-hero:after,.a-doit-hero:after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background-image:var(--last-view);background-size:cover;background-position:15% center;
+  mask-image:linear-gradient(103deg,transparent 24%,#0001 44%,#000b 69%,#000 96%);
+  opacity:.59;
+}
+.a-doit-hero:after{opacity:.38;filter:sepia(.34) saturate(.78);mix-blend-mode:multiply}
+@media(min-width:930px){
+  #content .a-alaya-hero:after,#content .a-doit-hero:after{left:31%;background-position:center;mask-image:linear-gradient(90deg,transparent,#0002 19%,#000a 46%,#000)}
+  #content .a-doit-hero > p:not(.a-caption,.a-doit-lead),#content .a-alaya-hero > p:not(.a-caption){max-width:min(44vw,470px)}
+}
+@media(max-width:700px){
+  .a-alaya-hero:after,.a-doit-hero:after{background-position:center;opacity:.33;mask-image:linear-gradient(205deg,#000,transparent 53%)}
+  #content .a-alaya-hero h1{font-size:17vw}
+}
+#content .a-sentinel-hero .a-sentinel-copy h1{margin-bottom:.27em;white-space:nowrap}
+#content .a-sentinel-hero .a-machine{margin-inline:0}
+.a-shell .homecoming{mix-blend-mode:normal;color:var(--a-ink)}
+.a-shell[data-tone=night] .homecoming{color:var(--a-foam)}
+@media(max-width:700px){
+  #content .a-alaya-hero h1 em{margin-top:11vw}
+  #content .a-alaya-hero>p:not(.a-caption){font-size:14px}
+}

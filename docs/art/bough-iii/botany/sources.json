@@ -1,0 +1,62 @@
+{
+  "periwinkle_plant.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/periwinkle_plant/periwinkle_plant_2k.gltf",
+    "md5": "44360496e88a0d45c8264b7038bbd145",
+    "size": 15189
+  },
+  "periwinkle_plant.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/periwinkle_plant/periwinkle_plant.bin",
+    "md5": "dd2ff3280b0d69c3b03fed2753a6ee84",
+    "size": 1859752
+  },
+  "periwinkle_plant_Diffuse.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/periwinkle_plant/periwinkle_plant_diff_2k.jpg",
+    "md5": "b09235daae59c35d2053c69d7f07ef5d",
+    "size": 1025276
+  },
+  "periwinkle_plant_Displacement.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/periwinkle_plant/periwinkle_plant_disp_2k.jpg",
+    "md5": "b84ebe625329251fefb7b12f986ae739",
+    "size": 630714
+  },
+  "periwinkle_plant_opacity.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/periwinkle_plant/periwinkle_plant_opacity_2k.jpg",
+    "md5": "4c1008eab3bb10502facab13c029146e",
+    "size": 332123
+  },
+  "periwinkle_plant_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/periwinkle_plant/periwinkle_plant_nor_gl_2k.jpg",
+    "md5": "1155b5e4229b0ad518e9581da6a880e9",
+    "size": 1321652
+  },
+  "pachira_aquatica_01.gltf": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/pachira_aquatica_01/pachira_aquatica_01_2k.gltf",
+    "md5": "5dcd174c7bbca20d55147b53903f7f0d",
+    "size": 13730
+  },
+  "pachira_aquatica_01.bin": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/pachira_aquatica_01/pachira_aquatica_01.bin",
+    "md5": "4e3aa7e0cfa77099421a2b3b65211f1c",
+    "size": 2036788
+  },
+  "pachira_aquatica_01_leaves_diff.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_diff_2k.jpg",
+    "md5": "1c29c3cee6ffafafe4c4ef49350d72ba",
+    "size": 1036339
+  },
+  "pachira_aquatica_01_leaves_disp.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_disp_2k.jpg",
+    "md5": "f75461193f68f14e81bdc8a9eb5c3a51",
+    "size": 561422
+  },
+  "pachira_aquatica_01_leaves_alpha.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_alpha_2k.jpg",
+    "md5": "d745b6875482ecce443c10d31e17ea9f",
+    "size": 270853
+  },
+  "pachira_aquatica_01_leaves_nor_gl.jpg": {
+    "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/pachira_aquatica_01/pachira_aquatica_01_leaves_nor_gl_2k.jpg",
+    "md5": "0f3c20c25f1218e59fc1073dc583e1b2",
+    "size": 1682985
+  }
+}

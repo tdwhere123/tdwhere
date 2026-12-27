@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨后 · 四间房 | tdwhere</title>
+<style>
+* {box-sizing:border-box}
+:root {color-scheme:dark;--ink:#efeee6;--low:#abaea6;--line:#ffffff24;--accent:#ffd79d}
+body {margin:0;display:grid;place-items:center;min-height:100svh;background:#121715;color:var(--ink);font:14px/1.6 system-ui,sans-serif}
+main {width:min(94vw,1300px);display:grid;grid-template-columns:min(60vw,87svh,845px) minmax(285px,380px);justify-content:center;gap:clamp(25px,5vw,80px);padding:26px 0}
+button {font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
+img {display:block;width:100%;aspect-ratio:1}
+#view {position:relative;cursor:zoom-in;align-self:center}
+#view span {position:absolute;bottom:14px;right:14px;color:white;background:#141714aa;border:1px solid #fff5;width:38px;height:38px;line-height:34px;font-size:21px;border-radius:50%}
+aside {display:flex;flex-direction:column;justify-content:space-between;gap:34px;padding-block:5px}
+header,footer,nav,.row {display:flex;justify-content:space-between;align-items:center}
+header,footer,#index {font-size:11px;letter-spacing:.18em;color:var(--low)}
+header {padding-bottom:16px;border-bottom:1px solid var(--line)}
+header b {font:italic 22px Georgia;letter-spacing:-.04em;color:var(--ink)}
+h1 {font:normal clamp(42px,4.5vw,78px)/1 Georgia,serif;letter-spacing:-.05em;margin:13px 0 21px}
+#tag {font:15px/1.5 serif;letter-spacing:.15em;color:var(--accent)}
+p {font:16px/2 'Songti SC','Noto Serif CJK SC',serif;color:#ced2c8;max-width:21em;margin:0 0 24px}
+.row {padding:6px 0;border-top:1px solid var(--line);color:var(--low);font-size:13px;letter-spacing:.08em}
+.row button {padding:9px 18px;color:var(--low);border-radius:30px;min-width:74px}
+.row [aria-pressed=true] {background:#e4e3d9;color:#17201e}
+nav {gap:12px;align-items:flex-start}
+nav button {width:23%;text-align:left;font:14px Georgia;letter-spacing:-.035em;color:var(--low)}
+nav img {margin-bottom:9px;opacity:.63}
+nav :is(:hover,[aria-pressed=true]) img {opacity:1}
+nav [aria-pressed=true] img {outline:1px solid var(--accent);outline-offset:3px}
+nav [aria-pressed=true],button:hover {color:var(--accent)}
+footer {margin-top:18px}
+footer button {width:48px;height:42px;font:23px system-ui}
+dialog {padding:0;max-width:100vw;max-height:100svh;border:0;background:none}
+dialog::backdrop {background:#080b0af5}
+dialog img {width:min(100vw,100svh);cursor:zoom-out}
+dialog button {position:absolute;top:10px;right:10px;background:#111a;width:42px;height:42px;border-radius:50%;font-size:20px}
+[hidden] {display:none}
+@media(max-width:950px),(max-aspect-ratio:1/1) {
+ main {width:min(100%,660px);display:flex;flex-direction:column;gap:21px;padding:0 0 20px}
+ #view {width:100%}
+ aside {display:contents}
+ header {order:-1;padding:15px 5% 0;border:0}
+ article,section {padding:0 5%}
+ h1 {margin:5px 0 10px;font-size:38px}
+ p {font-size:14px;max-width:100%;margin-bottom:15px}
+}
+@media(max-width:425px) {nav button {font-size:12px}nav {gap:9px}}
+</style>
+<main>
+<button id="view" aria-label="放大当前画面"><img id="hero" alt=""><span aria-hidden="true">⤢</span></button>
+<aside>
+<header><b>tdwhere</b><span>雨后 / 四间房</span></header>
+<article>
+<div aria-live="polite"><span id="tag"></span><h1></h1><p></p></div>
+<div class="row" id="chair">座椅<div><button>木椅</button><button>校椅</button></div></div>
+<div class="row" id="light">窗外<div><button>雨后</button><button>入夜</button></div></div>
+<div class="row" id="camera">镜头<div><button>全景</button><button>近景</button></div></div>
+</article>
+<section>
+<nav aria-label="选择房间"></nav>
+<footer><span id="index"></span><div><button id="prev" aria-label="上一间">←</button><button id="next" aria-label="下一间">→</button></div></footer>
+</section>
+</aside>
+</main>
+<dialog aria-label="放大画面"><img alt=""><button aria-label="关闭">×</button></dialog>
+<script>
+const images=__IMAGES__
+const rooms=[
+ ['Alaya','积水的房间','椅子对面空着。入夜以后，水里多了一盏灯。'],
+ ['Exodus','海上的夜车','对面的座位空了很久。远处那一排灯，和车厢一起向前走。'],
+ ['SENTINEL','停电后的值班室','天亮前，你得交出一份记录。桌上的材料，都来自面前这台机器。'],
+ ['do-it','林边工坊','纸上的两只齿轮画得很准。把它们装上轴，才知道能不能转。']
+]
+const $=sel=>document.querySelector(sel)
+const nav=$('nav'),viewer=$('dialog'),hero=$('#hero')
+let room=0
+const state=[1,1,0]
+rooms.forEach(([name],i)=>{
+ const btn=document.createElement('button')
+ const img=new Image()
+ img.alt=''
+ btn.append(img,name)
+ btn.onclick=()=>select(i)
+ nav.append(btn)
+})
+const controls=['#chair','#light','#camera'].map((id,i)=>{
+ const group=$(id)
+ group.querySelectorAll('button').forEach((b,j)=>b.onclick=()=>{state[i]=j;render()})
+ return group
+})
+function select(i){
+ room=(i+rooms.length)%rooms.length
+ state[2]=0
+ render()
+}
+function render(){
+ const [title,subtitle,desc]=rooms[room]
+ const [seat,dusk,close]=state
+ const option=room ? close : 2*seat+dusk
+ hero.src=images[room][option]
+ hero.alt=title+' · '+subtitle+' · '+(room ? ['全景','近景'][close] : ['木椅','校椅'][seat]+['雨后','入夜'][dusk])
+ if(viewer.open) zoom()
+ $('h1').textContent=title
+ $('#tag').textContent=subtitle
+ $('p').textContent=desc
+ $('#index').textContent='0'+(room+1)+'  /  04'
+ controls.forEach((g,i)=>{
+  g.hidden=(i===2)!==Boolean(room)
+  g.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(state[i]===j)))
+ })
+ Array.from(nav.children).forEach((btn,i)=>{
+  btn.setAttribute('aria-pressed',String(i===room))
+  const im=btn.firstChild,src=images[i][i?0:seat*2+dusk]
+  if(im.getAttribute('src')!==src) im.src=src
+ })
+}
+function zoom(){
+ const im=viewer.querySelector('img')
+ im.src=hero.src;im.alt=hero.alt
+ if(!viewer.open)viewer.showModal()
+}
+$('#view').onclick=zoom
+viewer.onclick=()=>viewer.close()
+$('#prev').onclick=()=>select(room-1)
+$('#next').onclick=()=>select(room+1)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.key==='ArrowRight')select(room+1)
+ if(e.key==='ArrowLeft')select(room-1)
+})
+render()
+</script>
+</html>

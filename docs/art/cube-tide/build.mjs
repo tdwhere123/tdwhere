@@ -1,0 +1,12 @@
+import {build} from 'esbuild'
+import {readFileSync,writeFileSync,readdirSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+process.chdir(fileURLToPath(new URL('.',import.meta.url)))
+const textures=Object.fromEntries(readdirSync('assets').filter(n=>n.endsWith('.webp')).map(n=>[n.slice(0,-5),'data:image/webp;base64,'+readFileSync('assets/'+n).toString('base64')]))
+const out=await build({entryPoints:['viewer.js'],platform:'browser',format:'iife',bundle:true,minify:true,write:false,loader:{'.jpg':'dataurl','.bin':'binary'},plugins:[{name:'textures',setup(b){
+ b.onResolve({filter:/^room-textures$/},()=>({path:'room-textures',namespace:'study'}))
+ b.onLoad({filter:/.*/,namespace:'study'},()=>({contents:JSON.stringify(textures),loader:'json'}))
+}}]})
+const body=readFileSync('shell.html','utf8').replace('/*APP*/',()=>out.outputFiles[0].text.replaceAll('</script','<\\/script'))
+const license=readFileSync(new URL('../LICENSE',import.meta.resolve('three')),'utf8')
+writeFileSync(process.argv[2]||'/workspace/Tide/Cube.html',body+'\n<!-- '+license+' -->')

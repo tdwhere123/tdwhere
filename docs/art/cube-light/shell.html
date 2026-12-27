@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雨后 · 静水　/　tdwhere</title>
+<style>
+:root{background:#07162e;color:#f9eee3;font:14px system-ui,"Noto Sans CJK SC",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;overscroll-behavior:none}
+#stage{position:absolute;inset:0;overflow:hidden;cursor:grab;touch-action:none}
+#stage:active{cursor:grabbing}canvas{display:block}
+header,footer{position:absolute;left:4%;right:4%;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+nav,footer>*,button,input{pointer-events:auto}
+header{top:max(4%,16px)}footer{bottom:max(4%,16px,env(safe-area-inset-bottom))}
+h1{font:normal 24px Georgia,"Noto Serif CJK SC",serif;margin:0;letter-spacing:.16em}
+small,time{font:italic 14px Georgia;color:#b8c5d4;letter-spacing:.03em}
+small{margin-left:10px}
+button{background:none;border:0;color:#adbed0;font:inherit;cursor:pointer;padding:10px 0;border-bottom:1px solid transparent;letter-spacing:.08em}
+button:hover,button[aria-pressed=true]{color:#fff5e6;border-color:#f2cfa7}
+button:focus-visible,input:focus-visible{outline:1px solid #ffd4ab;outline-offset:3px}
+nav,aside{display:flex;align-items:center;gap:clamp(14px,2vw,35px)}
+#play{display:flex;align-items:center;gap:12px;color:#f9d5bb;min-width:94px}
+#play span{font-size:15px;width:16px}
+#track{width:min(58vw,790px);position:relative;padding-bottom:22px}
+input{width:100%;height:36px;margin:0;appearance:none;background:none;cursor:pointer;display:block}
+input::-webkit-slider-runnable-track{height:1px;background:linear-gradient(90deg,#f8c9af var(--t),#53647b var(--t))}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;background:#ffdab9;border-radius:100%;margin-top:-5.5px}
+input::-moz-range-track{height:1px;background:#a19c9e}input::-moz-range-thumb{background:#ffdab9;border:none;border-radius:100%}
+#track div{display:flex;justify-content:space-between;position:absolute;width:100%;top:26px}
+#track button{font-size:12px;letter-spacing:.15em;color:#c6d0dd;padding:6px 0}
+aside b{font-weight:300;font-size:23px;color:#f6e8d9}
+aside button{min-width:27px}
+#status{position:absolute;top:45%;left:10%;right:10%;text-align:center;color:#bbc8da;pointer-events:none}
+body::before,body::after{content:"";display:block;pointer-events:none;position:fixed;inset:0 0 auto;height:max(110px,16vh);background:linear-gradient(#07162efc,#07162ec4 46%,transparent);z-index:1}
+body::after{top:auto;bottom:0;transform:scaleY(-1);height:max(148px,18vh)}
+header,footer{z-index:2}
+.clean header,.clean footer,.clean::before,.clean::after{display:none}
+time{font-variant-numeric:tabular-nums;display:inline-block;min-width:40px}
+#play label{pointer-events:none}
+@media(max-width:670px){
+header{align-items:start;top:20px}h1{font-size:21px}small{display:block;margin:4px 0 0;font-size:13px}
+footer{flex-wrap:wrap;gap:0 16px}#track{order:3;width:100%}nav{gap:13px;font-size:13px}
+aside{gap:17px}#play{min-width:auto}
+}
+@media(max-height:500px){header{top:6px}footer{bottom:8px}#track{order:0;width:52%}small{display:none}}
+
+#rooms{position:absolute;inset:0;touch-action:none}
+#rooms[hidden]{display:none!important}
+#switcher{display:none}
+.composition #switcher{display:flex;position:fixed;top:calc(50% - 22px);left:4%;right:4%;justify-content:space-between;pointer-events:none;z-index:2}
+#switcher button{font-size:24px;line-height:1;min-width:32px}
+#home{font-size:14px;display:flex;gap:10px;align-items:center}
+#roomLabel{letter-spacing:.18em;font-size:13px}
+#home span:last-child{font-size:17px}
+body:not(.composition) #home,.clean.composition #switcher{display:none}
+@media(max-width:670px){
+  nav{gap:10px}nav button{font-size:12px}
+  h1{font-size:17px}small{font-size:12px}
+  header,footer{left:5%;right:5%}
+  .composition #switcher{top:calc(37% - 20px)}
+  aside{gap:11px}
+}
+.composition #stage canvas:first-child{position:absolute;inset:0;pointer-events:none;z-index:1;filter:drop-shadow(3px 22px 14px rgba(48,52,38,.33))}
+.composition::before,.composition::after{display:none}
+.composition,.composition button,.composition time,.composition small,.composition #track button,.composition b,.composition #play{color:#152e30}
+.composition button:hover,.composition button[aria-pressed=true]{border-color:#152e30}
+.composition input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#285559 var(--t),#699e9d var(--t))}
+.composition input::-webkit-slider-thumb{background:#204f53}
+h1{letter-spacing:.025em;font-style:italic}
+nav [data-room]{font:italic 18px Georgia,serif;letter-spacing:.015em}
+#status{z-index:4}
+@media(max-width:670px){h1{font-size:19px}header{flex-direction:column;gap:6px}small{display:inline;margin-left:10px}nav{width:100%;justify-content:space-between;gap:4px}nav [data-room]{font-size:16px}aside{gap:10px}#switcher button{min-width:22px}.composition #switcher{left:1%;right:1%}}
+@media(max-width:895px){header{flex-direction:column;align-items:flex-start;gap:3px}nav{flex-wrap:wrap;row-gap:0}nav [data-room]{font-size:15px}nav button{padding:7px 0}}
+@media(max-width:620px){nav{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between}nav [data-shot=layout]{grid-row:1;grid-column:1}nav [data-shot=front]{grid-column:2}nav button{font-size:13px}#roomLabel{letter-spacing:.02em;font-size:12px}aside{gap:7px}}
+@media(max-height:500px){nav [data-shot]:not([data-shot=layout]){display:none}header{flex-direction:row;align-items:center}nav{display:flex;justify-content:end;gap:12px}}
+
+#choices,.composition nav [data-shot=flower],.composition nav [data-shot=back],.composition nav [data-shot=wood]{display:none}
+.closeup #play,.closeup #track,.closeup time{display:none}
+.closeup #choices,#school:not([hidden]){display:flex;align-items:center;gap:clamp(14px,2.5vw,36px)}
+#choices{font-size:13px;letter-spacing:.06em}
+#art{font:inherit;border:0;border-bottom:1px solid #37686466;padding:7px 0;color:inherit;background:transparent;cursor:pointer;color-scheme:light}
+#landscape{white-space:nowrap}
+.composition #switcher button{pointer-events:auto}
+@media(max-width:895px){
+ header{flex-direction:row;align-items:center}nav{display:flex;justify-content:flex-end;gap:12px}
+ #track{width:48vw}
+}
+@media(max-width:670px){
+ header{flex-direction:column;align-items:flex-start}nav{justify-content:space-between;gap:4px}
+ #track{width:100%}
+ .closeup #choices{width:100%;justify-content:center;gap:20px}
+ .closeup aside{margin:auto;gap:24px}
+ .closeup #switcher{top:calc(48% - 22px)}
+ .closeup #choices button{font-size:12px}
+ nav [data-shot=front]{order:2}
+}
+@media(max-height:540px){
+ header{top:3px;flex-direction:row;align-items:center}nav{justify-content:flex-end;gap:14px}
+ footer{bottom:3px}#track{width:42vw}#choices{font-size:12px}
+ .closeup #choices{width:auto;gap:12px}.closeup aside{margin:0;gap:8px}
+ h1 small,#track div{display:none}#track{padding:0}
+}
+@media(max-width:365px){nav [data-room="2"],nav [data-room="3"]{display:none}.closeup #choices{gap:10px}}
+</style>
+<div id="stage" aria-label="横拖旋转，纵拖调整视点，滚轮或双指缩放。"></div>
+<div role="status" id="status">正在载入花枝与房间…</div>
+<header><h1>tdwhere<small>雨后</small></h1><nav aria-label="视角">
+<button data-shot="layout" aria-pressed="true">全景</button><button id="pair">双面</button>
+<button data-room="0">Alaya</button><button data-room="1">Exodus</button><button data-room="2">SENTINEL</button><button data-room="3">do-it</button>
+<button data-shot="front">花枝</button><button data-shot="flower">花心</button><button data-shot="wood">木纹</button><button data-shot="back">背面</button>
+</nav></header>
+<div id="switcher"><button id="prev" aria-label="上一个房间">←</button><button id="next" aria-label="下一个房间">→</button></div>
+<footer>
+<div id="choices">
+<div id="school"><button id="seat">换木椅</button><button id="hour">转白昼</button></div>
+<label id="landscape">窗外 <select id="art" aria-label="夜车窗景"><option>黄昏</option><option>入夜</option><option>拂晓</option><option>白昼</option><option>雨中</option><option>朱家尖</option></select></label>
+<button id="motion">暂停水景</button>
+</div>
+<button id="play"><span>▶</span><label>播放花期</label></button>
+<div id="track"><input type="range" id="time" min="0" max="1600" step="1" value="840" aria-label="花期时间 / Blossoming time"><div>
+<button data-t="0">含苞</button><button data-t="4.4">初开</button><button data-t="8.4">盛放</button><button data-t="11.75">花落</button><button data-t="16">余枝</button>
+</div></div>
+<aside><button id="home" title="复位" aria-label="复位"><span id="roomLabel"></span><span>↺</span></button><time>08.4s</time><button id="out" aria-label="缩小"><b>−</b></button><button id="in" aria-label="放大"><b>+</b></button></aside>
+</footer>
+<script>/*APP*/</script>
+</html>

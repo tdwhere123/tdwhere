@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alaya　雨后，入夜</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#101716;color:#e9e9db;font:14px system-ui,"Noto Sans CJK SC",sans-serif}
+body{margin:0;min-height:100dvh;display:grid;place-items:center}
+main{width:min(93vw,calc(100dvh - 152px),1216px);padding:12px 0}
+header,footer,nav{display:flex;justify-content:space-between;align-items:center}
+header{margin:0 0 16px;align-items:baseline}
+h1{margin:0;font:italic 35px/1 Georgia,serif;letter-spacing:-.04em}
+small{font:13px "Noto Serif CJK SC",serif;color:#c6d3c9;letter-spacing:.22em;margin-left:16px}
+header span{font:italic 15px Georgia,serif;color:#97aca6}
+figure{margin:0;position:relative;isolation:isolate;aspect-ratio:1;overflow:hidden;user-select:none;--split:39%}
+img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#rain{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+input{width:100%;height:100%;margin:0;opacity:0;position:absolute;inset:0;cursor:ew-resize;touch-action:pan-y}
+#rule{position:absolute;left:var(--split);width:1px;height:100%;background:#fff9deaa;pointer-events:none}
+#rule:after{content:"‹　›";position:absolute;left:0;top:50%;translate:-50% -50%;border:1px solid #f5edddaa;border-radius:50%;font:20px/36px Georgia,serif;width:40px;text-align:center;background:#1926228c}
+figure:has(:focus-visible){outline:1px solid #c2e5d3;outline-offset:4px}
+footer{margin:11px 0 0;gap:8px}
+nav{gap:24px}
+button{appearance:none;color:#a2b6ac;font:inherit;letter-spacing:.14em;padding:9px 0;background:none;border:0;cursor:pointer}
+button[aria-pressed=true],button:hover{color:#fff9e8;text-decoration:underline;text-underline-offset:7px;text-decoration-color:#ecdaa9}
+p{margin:0;color:#9cadab;font-size:12px;letter-spacing:.06em}
+@media(max-width:560px){main{width:93vw}header{margin-bottom:22px}nav{gap:20px}p{font-size:11px}small{margin-left:12px}h1{font-size:31px}}
+@media(max-height:530px) and (orientation:landscape){main{width:calc(100dvh - 28px)}header,footer{position:fixed;top:35%;display:block}header{right:calc(50vw + 50dvh)}footer{left:calc(50vw + 50dvh)}small,header span,p{display:none}nav{display:grid;gap:6px}}
+</style>
+<main>
+<header><h1>Alaya<small>旧居</small></h1><span>tdwhere</span></header>
+<figure>
+<img id="eve" src="BLUE_SRC" alt="入夜，灯的形状只出现在积水中">
+<img id="rain" src="DAY_SRC" alt="雨后，树影落在旧居的墙上，水中映出长案和书">
+<div id="rule"></div>
+<input type="range" min="0" max="100" value="39" aria-label="左右拖动比较雨后与入夜">
+</figure>
+<footer>
+<nav aria-label="光线"><button data-value="100">雨后</button><button data-value="39">对照</button><button data-value="0">入夜</button></nav>
+<p>左右拖动，观察水面</p>
+</footer>
+</main>
+<script>
+const range=document.querySelector('input'),buttons=document.querySelectorAll('button'),rule=document.querySelector('#rule')
+function paint(v){
+  range.value=v
+  document.querySelector('figure').style.setProperty('--split',v+'%')
+  rule.hidden=v<=0||v>=100
+  range.setAttribute('aria-valuetext','雨后 '+v+'%，入夜 '+(100-v)+'%')
+  for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.value===(v==100?'100':v==0?'0':'39')))
+}
+range.addEventListener('input',()=>paint(+range.value))
+buttons.forEach(b=>b.addEventListener('click',()=>paint(+b.dataset.value)))
+paint(39)
+</script></html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071428">
+<title>tdwhere</title>
+<style>
+@font-face{font-family:Apple;src:url(data:font/ttf;base64,@apple.ttf)}
+@font-face{font-family:DM;src:url(data:font/ttf;base64,@dm.ttf)}
+@font-face{font-family:Wen;src:url(data:font/woff2;base64,@wen-117.woff2)}
+@font-face{font-family:Wen;src:url(data:font/woff2;base64,@wen-118.woff2)}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ivory:#fff2de;--mute:#c1d1de;--inset:clamp(21px,4vw,76px);--beat:cubic-bezier(.19,1,.22,1)}
+body{margin:0;overflow:hidden;background:#071428;color:var(--ivory);font:17px Wen,serif}
+body,main{position:fixed;inset:0}
+main{background:#071428 url(data:image/webp;base64,@poster.webp) no-repeat center/cover;touch-action:none;user-select:none;transition:opacity .5s,transform .68s var(--beat)}
+@media(max-aspect-ratio:1/1){main{background-size:147vw auto;background-image:url(data:image/webp;base64,@poster.webp),radial-gradient(#132c46,#071428 70%);background-size:147vw auto,cover}}
+canvas{display:block;opacity:0;transition:opacity .6s}
+.ready canvas{opacity:1}
+button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;text-decoration:none;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible{outline:1px solid #ffdeaf;outline-offset:5px}
+header,footer{position:fixed;left:var(--inset);right:var(--inset);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+header{top:max(env(safe-area-inset-top),calc(9vh - 28px));height:56px}
+footer{bottom:max(env(safe-area-inset-bottom),calc(7.6vh - 22px));justify-content:center;gap:clamp(16px,2.2vw,30px)}
+:is(header,footer) :is(a,button){pointer-events:auto}
+#title{position:absolute;left:50%;transform:translateX(-50%);font:clamp(23px,3.3vh,32px)/1 Apple,cursive;white-space:nowrap;letter-spacing:-.015em;padding-top:.32em}
+body:not(.near) #title span{color:#e4e5e2;-webkit-text-stroke:.35px #0b182c}
+#title span{display:inline-block;transform:rotate(-3deg);transition:transform .6s var(--beat)}
+#title:hover span{transform:rotate(-1deg) scale(1.035)}
+.near #title{font-size:clamp(22px,3.3vh,32px)}
+.near #title.long{font:clamp(19px,3.1vh,32px) DM,monospace;letter-spacing:.16em;padding-top:0}
+.near #title.long span{transform:none}
+#title svg{position:absolute;right:-30px;top:24%;width:17px;opacity:0;color:var(--mute)}
+.near #title svg{opacity:.8}
+#title.swap span{animation:write .53s var(--beat)}
+@keyframes write{from{opacity:0;filter:blur(4px);translate:0 5px}}
+#back{margin-left:-12px;width:44px;opacity:.67;transition:opacity .3s}
+#back:hover{opacity:1}
+body:not(.near) #back{visibility:hidden}
+svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+footer a{min-width:48px;padding-left:.14em;letter-spacing:.14em;font-size:clamp(14px,1vw,15px);color:#b1bfcd;transition:color .4s}
+footer a:is(:hover,:focus-visible,.lit){color:var(--ivory)}
+/* Keep the project links reachable with Tab and when the 3D scene is unavailable. */
+nav{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;font:14px DM,monospace}
+body:not(.failed) nav a:not(:focus-visible){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden;pointer-events:none}
+nav a:focus-visible{background:#071428;padding:0 10px}
+#stage[data-hit]{cursor:pointer}
+#stage.drag{cursor:grabbing}
+.leaving main{opacity:.08;transform:scale(1.46)}
+.leaving[data-dest=blog] main{transform:translateY(-29%) scale(1.3);transform-origin:50% 80%}
+.leaving[data-dest=about] main{transform:scale(1.72);transform-origin:74% 60%}
+.leaving header,.leaving footer{opacity:0;transition:opacity .3s}
+@media(max-width:530px){header{top:calc(11vh - 28px)}footer{bottom:max(22px,env(safe-area-inset-bottom))}#title{font-size:23px}.near #title.long{font-size:21px}}
+@media(max-height:500px){header{top:4px}footer{bottom:2px}#title,.near #title{font-size:20px}.near #title.long{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<main id="stage" aria-label="横拖旋转，滚动或上下滑动改变距离。点花朵看花期，点横木看关于，点倒影读手记。"></main>
+<header>
+<button id="back" aria-label="回到全景"><svg viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg></button>
+<a href="https://tdwhere123.github.io/tdwhere/projects" id="title"><span>tdwhere</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10v10M7 17 17 7"/></svg></a>
+</header>
+<nav aria-label="项目">
+<a href="https://tdwhere123.github.io/tdwhere/alaya">Alaya</a>
+<a href="https://github.com/tdwhere123/Exodus">Exodus</a>
+<a href="https://tdwhere123.github.io/tdwhere/sentinel">SENTINEL</a>
+<a href="https://tdwhere123.github.io/tdwhere/do-it">do-it</a>
+</nav>
+<footer>
+<a id="notes" href="https://tdwhere123.github.io/tdwhere/blog">手记</a>
+<a id="about" href="https://tdwhere123.github.io/tdwhere/about">关于</a>
+</footer>
+<script>/*APP*/</script>
+</body></html>

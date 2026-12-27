@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天井 · 三帧取景对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edece6;color:#253531;font:15px/1.65 system-ui,"PingFang SC",sans-serif}
+main{max-width:1660px;padding:clamp(20px,4vw,72px);margin:auto}
+header,nav,.tools,.pan,footer{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center}
+header,nav,footer{justify-content:space-between}
+header{border-bottom:1px solid #a7aea7;padding-bottom:18px;align-items:baseline}
+h1,h2{font-family:Georgia,"Noto Serif CJK SC",serif;font-weight:500;margin:0}
+h1{font-size:clamp(24px,2.7vw,44px);letter-spacing:.06em}
+h2{font-size:21px}
+small,footer,output{color:#50615c;font-size:13px;font-variant-numeric:tabular-nums}
+nav{padding:20px 0 24px}
+button{background:none;color:inherit;font:inherit;padding:5px 0;border:0;cursor:pointer;border-bottom:2px solid transparent}
+button[aria-pressed=true]{border-color:#2c433e;font-weight:650}
+button:hover{color:#875124}
+button:focus-visible,input:focus-visible{outline:2px solid #a45b22;outline-offset:4px}
+.pan[hidden]{display:none}
+input{accent-color:#324c44}
+label{display:inline-flex;gap:6px;align-items:center}
+output{min-width:4ch}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,32px)}
+figure{margin:0;min-width:0}
+img{display:block;width:100%;height:100%;object-fit:cover;object-position:var(--pos,50%) 50%}
+.frame{background:#d7d8cf;aspect-ratio:1672/941;overflow:hidden}
+.vertical .frame{aspect-ratio:390/844;width:min(100%,25vh);margin:auto}
+.mask .frame{clip-path:inset(29% 0 0)}
+.gray img{filter:grayscale(1)}
+figcaption{margin-top:19px}
+b{display:block;font-size:12px;letter-spacing:.12em;font-weight:550;color:#5c685e;margin-bottom:7px}
+p{max-width:42em;margin:.65em 0}
+footer{border-top:1px solid #a7aea7;margin-top:28px;padding-top:13px}
+details{margin-top:20px}
+summary{cursor:pointer}
+@media(max-width:760px){
+section{grid-template-columns:1fr;gap:32px}
+nav{position:sticky;top:0;background:#edece6;padding:12px 0;border-bottom:1px solid #bcc1ba;margin-bottom:12px}
+.vertical .frame{width:min(100%,29vh)}
+.tools,.pan{gap:9px 15px}
+figcaption{margin-top:12px}
+input[type=range]{width:100px}
+}
+</style>
+<main>
+<header><h1>天井 · 三帧取景对照</h1><small>旧稿试评　/　1672 × 941　/　静帧</small></header>
+<nav aria-label="画幅与显示">
+<div class="tools">
+<button id="wide" aria-pressed="true">原幅</button>
+<button id="narrow" aria-pressed="false">竖屏 390 × 844</button>
+<label><input id="gray" type="checkbox">灰阶</label>
+<label><input id="mask" type="checkbox">遮住上方 29%</label>
+<label><input id="notes" type="checkbox">显示评语</label>
+</div>
+<div class="pan" hidden>
+<label for="pos">横向取景</label><input type="range" min="0" max="100" id="pos" value="50"><output for="pos">50%</output><button id="reset">居中</button>
+</div>
+</nav>
+<section aria-label="三张旧稿">
+<figure>
+<div class="frame"><img src="01-court.png" alt="廊下望向白墙和下雨的天井"></div>
+<figcaption hidden><b>01　/　天井</b><h2>视线停在墙上</h2>
+<p>暖木、干地与浅水值得留。居中竖裁后，左柱和凳子一起出画，几乎无从判断自己坐在哪里。</p>
+<p>先把取景移至约 10%，看柱脚怎样给人一个位置。下一版让水面占得更多，把坐在檐下的线索放在脚边。</p></figcaption>
+</figure>
+<figure>
+<div class="frame"><img src="02-reflection.png" alt="水中的檐角、亮线和一圈扩散的水纹"></div>
+<figcaption hidden><b>02　/　倒影</b><h2>远方出现得太早</h2>
+<p>贯穿全幅的亮线把上下分开。居中竖裁又丢了柱影和叶子，只留一角暗檐。把取景往左移，近景回来，亮线依然完整。</p>
+<p>试着遮住上方。海平线消失了，水深仍然难判断。下一版让一道石缝从干处伸入水下，远光只留在倒影之间。</p></figcaption>
+</figure>
+<figure>
+<div class="frame"><img src="03-rain.png" alt="海面中央有一方映着亮光的水"></div>
+<figcaption hidden><b>03　/　无限雨幕</b><h2>光给出了另一种解释</h2>
+<p>竖裁保住了中央形状，也让亮带与矩形的对齐更明显。只看静帧，很容易读成云间透光。</p>
+<p>保留海面的长波。后续先错开光带和矩形。再固定光照，只改变新雨点落下的位置，观察涟漪能否自然穿过。</p></figcaption>
+</figure>
+</section>
+<footer><span id="hint">先看三幅，再打开评语。试着说出每幅画里自己离水有多远。</span><span>仅改变显示方式，原文件保持不变</span></footer>
+<details><summary>怎样读这次对照</summary>
+<p>竖屏模拟按比例铺满，只有约 26% 的原始宽度可见。横向取景为 0% 时贴左，50% 时居中，100% 时贴右。请先用同一位置比较三张，再移动寻找丢失的线索。</p>
+<p>遮挡会同时拿走屋檐、天空等线索，只能用来观察剩下的部分能否说明空间。原图按宽度分十区。第二张各区平均灰度最高的行都在 y = 233，第三张都在 y = 226，以左上角为零点。该测量用原始像素完成，页面灰阶开关仅供肉眼比较。亮度分布无法代替观看感受。</p>
+</details>
+</main>
+<script>
+const get = id => document.getElementById(id)
+const pos = get('pos')
+function pan() {
+  document.documentElement.style.setProperty('--pos', pos.value + '%')
+  document.querySelector('output').value = pos.value + '%'
+}
+function layout(vertical) {
+  document.body.classList.toggle('vertical',vertical)
+  get('wide').setAttribute('aria-pressed',String(!vertical))
+  get('narrow').setAttribute('aria-pressed',String(vertical))
+  document.querySelector('.pan').hidden = !vertical
+  get('hint').textContent = vertical ? '拖动横向取景，观察哪些线索能同时保留。' : '先看三幅，再打开评语。试着说出每幅画里自己离水有多远。'
+}
+get('wide').onclick = () => layout(false)
+get('narrow').onclick = () => layout(true)
+get('reset').onclick = () => { pos.value = 50; pan() }
+pos.oninput = pan
+get('mask').onchange = () => document.body.classList.toggle('mask',get('mask').checked)
+get('gray').onchange = () => document.body.classList.toggle('gray',get('gray').checked)
+get('notes').onchange = () => document.querySelectorAll('figcaption').forEach(e => e.hidden = !get('notes').checked)
+pan()
+</script>
+</html>

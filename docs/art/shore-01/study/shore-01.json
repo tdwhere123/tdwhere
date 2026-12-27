@@ -1,0 +1,30 @@
+{
+  "id": "shore-01",
+  "revision": 2,
+  "seed": 43,
+  "waterY": 0,
+  "waveAmplitude": 0.12,
+  "sunDirection": [-0.6, 0.35, -0.72],
+  "windDirection": [1, 0, 0],
+  "duration": 12,
+  "sampleTime": 6,
+  "landmarks": {
+    "breakLeft": [14, 14, -60],
+    "keystone": [19, 17, -60],
+    "breakRight": [24, 14, -60],
+    "footLeft": [2, 0, -60],
+    "footRight": [36, 0, -60]
+  },
+  "views": [
+    {"id":"wide", "size":[1672,941], "position":[0,2.2,8], "target":[-4.8,3.2,-36], "fov":46, "near":0.1, "far":2000, "margin":0.025, "required":["breakLeft","keystone","breakRight","footLeft","footRight"]},
+    {"id":"desktop", "size":[1440,900], "position":[0,2.2,8], "target":[-2.4,3.2,-36], "fov":46, "near":0.1, "far":2000, "margin":0.025, "required":["breakLeft","keystone","breakRight","footLeft","footRight"]},
+    {"id":"portrait", "size":[390,844], "position":[0,2.2,8], "target":[12,3.2,-36], "fov":68, "near":0.1, "far":2000, "margin":0.035, "required":["breakLeft","keystone","breakRight","footLeft","footRight"]}
+  ],
+  "beats": [
+    {"id":"shore","range":[0,0.25]},
+    {"id":"rise","range":[0.25,0.65]},
+    {"id":"light","range":[0.65,0.85]},
+    {"id":"read","range":[0.85,1]}
+  ],
+  "outputs": {"tdwhere_land":"land/coast.glb","tdwhere_water":"water/water.ts","tdwhere_light":"light/light.ts"}
+}
