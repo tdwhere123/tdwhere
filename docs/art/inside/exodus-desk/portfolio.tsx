@@ -16,7 +16,8 @@ import { AsyncResult, Atom } from "effect/reactivity"
 import { exodusStreams } from "~/environments/exodus"
 import { environmentProjects } from "~/environments/workspace/projects"
 import { environmentSession } from "~/environments/access"
-import { projection, project, documents } from "./research"
+import { environmentThreadDetails } from "~/environments/threads"
+import { projection, project, documents, renVisibleItems } from "./research"
 
 const locale = document.documentElement.lang
 const translations = { en: {}, zh }
@@ -28,6 +29,9 @@ initializeGT({
 startAppearanceRuntime()
 const domain = Atom.make(AsyncResult.success(projection()))
 exodusStreams.domainProjection = () => domain
+const originalItems = environmentThreadDetails.timelineVisibleTurnItemsAtom
+environmentThreadDetails.timelineVisibleTurnItemsAtom = (ref) =>
+  ref.threadId === "thread:ren" ? renVisibleItems : originalItems(ref)
 const session = Atom.make(AsyncResult.success({ authenticated: true, permissions: [] }))
 environmentSession.sessionStateAtom = () => session
 const single = Atom.make(project)
@@ -71,9 +75,11 @@ createRoot(document.getElementById("root")).render(
   </GTProvider>,
 )
 window.addEventListener("study:summary", () => {
+  const { viewConversationId, effectiveLayout } = store.getSnapshot()
+  if (viewConversationId !== "ren" || effectiveLayout.resources.collapsed || innerWidth < minimum + NAV_COMPACT_WIDTH) return
   store.addViewToResources({ kind: "file", projectId: project.id, path: "summary.md" })
 })
-// Start Mira at the latest exchange after the virtual list and composer mount.
+// Start direct chats at the latest exchange after the virtual list and composer mount.
 const ready = new MutationObserver(() => {
   const list = document.querySelector("[data-slot=conversation-timeline-list]")
   if (
@@ -85,7 +91,7 @@ const ready = new MutationObserver(() => {
   document.fonts.ready.then(() =>
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        if (initial === "mira") list.scrollTop = list.scrollHeight
+        if (!review) list.scrollTop = list.scrollHeight
         parent.postMessage("exodus:ready", "*")
       }),
     ),

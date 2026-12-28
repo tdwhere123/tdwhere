@@ -59,8 +59,8 @@ export default function Exodus() {
           <div>
             <h2>{w('两次都是 10 分，要算进去吗？', 'Two scores of ten. Do both count?')}</h2>
             <p>{w(
-              'Ren 在等我确认。可以先看八个人的记录和统计脚本，再点「允许一次」查看匿名汇总，或点「拒绝」。这里只模拟审批，不会运行命令。',
-              'Ren is waiting for a decision. Inspect the eight pairs and the script, then allow once to see the summary or decline. This simulated approval runs no commands.',
+              '点「允许一次」，看看 Ren 怎样核对八组记录。展开对话里的命令可以查看输出。这里回放的是模拟数据，点「拒绝」就到此为止。',
+              'Choose “Allow once” to watch Ren check the eight pairs. Expand the command to inspect its output. This is a replay with simulated data. “Decline” stops it here.',
             )}</p>
           </div>
           <div className="x-scene"><Room session={session} scene="approval" /></div>

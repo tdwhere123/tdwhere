@@ -145,7 +145,7 @@ async function main() {
         await ren.waitForSelector('[data-request-status=pending]')
         await ren.click('[data-slot=timeline-runtime-request-actions] button:first-child')
         await ren.waitForSelector('[data-request-status=cancelled]', { timeout: 10000 })
-        if (await ren.$('[aria-label="summary.md"]')) throw new Error('Declined request produced output')
+        if (await ren.$('[aria-label="summary.md"], [data-slot=tool-trace-trigger]')) throw new Error('Declined request produced output')
         await page.$eval('[data-scene=review]', el => el.scrollIntoView({ block: 'center' }))
         const review = await page.waitForSelector('[data-scene=review] iframe[data-ready]', { timeout: 90000 })
         const room = await review.contentFrame()

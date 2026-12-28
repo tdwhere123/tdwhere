@@ -4,7 +4,11 @@ import {
   createdAt,
 } from "../test/domains/conversation/timeline/timeline.test-fixtures"
 import { emptyDomainProjectionState, currentBindingKey } from "@exodus/client-runtime/protocol/projection"
-import { useSyncExternalStore } from "react"
+import { useAtomValue } from "@effect/atom-react"
+import { appAtomRegistry } from "~/rpc/atomRegistry"
+import { Atom } from "effect/reactivity"
+import { useMemo } from "react"
+import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Cause from "effect/Cause"
 // Fictional, paired pilot observations. The table, timelines, and receipts
@@ -193,9 +197,9 @@ print("Declined", sum(d < 0 for d in delta))`,
     ren: zh
       ? [
           "P04 的两个 10 是重复记录吗？",
-          "两轮都是 10，差值是零。算平均数时这组也得保留。我可以把八组记录汇总一下，去掉编号。",
+          "两个 10 分别记在安静和雨声两列里。我把这组也算进去，跑一下统计脚本，汇总表里会去掉编号。",
         ]
-      : ["Is P04 duplicated?", "Two separate scores of ten. Keep the zero difference."],
+      : ["Is P04 duplicated?", "One score is for quiet and the other for rain. I’ll include both in the calculation and leave the IDs out of the summary."],
     xi: zh
       ? ["下一轮先放雨声？", "只换一次顺序还是分不开练习的影响。可以让一半人先听雨声。"]
       : ["Rain first next time?", "Counterbalance the order. Start half the participants in rain."],
@@ -271,14 +275,14 @@ export const project = {
   scripts: [],
 }
 export function useProjectEntriesQuery() {
-  const answer = useSyncExternalStore(listen, () => choice)
+  const ready = useAtomValue(summaryReady)
   const names =
     document.documentElement.dataset.scene === "approval"
       ? ["observations.md", "observations.csv", "summarize.py"]
       : documents
   return {
     data: {
-      entries: (answer === "resolved" ? [...names, "summary.md"] : names).map((path) => ({
+      entries: (ready ? [...names, "summary.md"] : names).map((path) => ({
         kind: "file",
         path,
         name: path,
@@ -499,7 +503,7 @@ export function queries(id) {
         requestId: "export",
         requestKind: "command",
         title: zh ? "生成匿名统计表？" : "Generate an anonymized table?",
-        prompt: "python summarize.py observations.csv",
+        prompt: command,
         options: [
           { decision: "decline", label: zh ? "拒绝" : "Decline" },
           { decision: "accept", label: zh ? "允许一次" : "Allow once" },
@@ -507,28 +511,130 @@ export function queries(id) {
       },
     })
   }
-  const page = timelineWindow(rows, { conversationId: id, anchorsInWindow })
-  return { latest: async () => page, windowAround: async () => page }
+  // The native timeline refetches its tail when live turn items change.
+  // Read at request time so a retained or reopened conversation sees the same run.
+  const latest = async () => {
+    const replay = id === "ren" ? appAtomRegistry.get(approval) : null
+    return timelineWindow(replay ? [...rows, ...replay.rows] : rows, {
+      conversationId: id,
+      anchorsInWindow,
+      snapshotVersion: replay?.version ?? 1,
+    })
+  }
+  return { latest, windowAround: latest }
 }
 export const useMatterChange = () => undefined
-let choice
-const listeners = new Set()
-function listen(cb) {
-  listeners.add(cb)
-  return () => listeners.delete(cb)
+const command = "python summarize.py observations.csv"
+const approval = Atom.make({ version: 1, status: "pending", rows: [], complete: false }).pipe(Atom.keepAlive)
+const summaryReady = Atom.make((get) => get(approval).complete)
+export const renVisibleItems = Atom.make((get) =>
+  get(approval).rows.map(({ item }) => ({
+    visibility: "local",
+    sourceThreadId: item.threadId,
+    sourceItemId: item.id,
+    item,
+  })),
+)
+
+// Replay the output of the displayed script using the same fictional CSV.
+function statistics() {
+  const mean = (column) => observations.reduce((sum, row) => sum + row[column], 0) / observations.length
+  const changes = observations.map(([, quiet, rain]) => Math.sign(rain - quiet))
+  const count = (sign) => changes.filter((change) => change === sign).length
+  return [
+    "Pairs " + observations.length,
+    "Mean (quiet) " + mean(1),
+    "Mean (rain) " + mean(2),
+    "Improved " + count(1),
+    "Unchanged " + count(0),
+    "Declined " + count(-1),
+  ].join("\n")
 }
+
+async function replayExport() {
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  const now = () => DateTime.makeUnsafe(Date.now())
+  const publish = (rows, complete = false) => {
+    const version = appAtomRegistry.get(approval).version + 1
+    appAtomRegistry.set(approval, { version, status: "resolved", rows, complete })
+  }
+  const row = (id, ordinal) => ({
+    ...timelineItem(id, ordinal, "ren"),
+    bindingGeneration: 1,
+    conversationId: "ren",
+    sourceRef: { sourceId: id, revision: 1 },
+    createdAt: new Date().toISOString(),
+  })
+  const run = row("summarize", 3)
+  const startedAt = now()
+  const execution = {
+    ...run,
+    messageId: null,
+    textPreview: command,
+    item: {
+      ...run.item,
+      type: "command_execution",
+      title: "bash",
+      input: command,
+      executionLocation: { host: "Exodus", cwd: "/research" },
+      output: "",
+      status: "running",
+      startedAt,
+      updatedAt: startedAt,
+      completedAt: null,
+    },
+  }
+  publish([execution])
+  await wait(2200)
+  const completedAt = now()
+  const done = {
+    ...execution,
+    item: { ...execution.item, status: "completed", exitCode: 0, output: statistics(), completedAt, updatedAt: completedAt },
+  }
+  publish([done])
+  await wait(650)
+
+  const reply = row("paired-result", 4)
+  const replyStart = now()
+  const text = document.documentElement.lang === "zh"
+    ? "算进去了。P04 两轮都是 10 分，差值记作 0。\n\n八个人在安静时平均记起 8 个词，听雨时是 9 个。5 人多记了，2 人少记了，1 人不变。\n\n所有人都是第二轮才听到雨声，多记的这一个词也可能跟练习有关。匿名汇总放在 `summary.md` 里了。"
+    : "I included P04. Both scores were 10, so the difference was zero.\n\nAcross all eight pairs, mean recall was 8 words in quiet and 9 in rain. Five people recalled more, two fewer, and one the same.\n\nEveryone heard rain second, so practice could explain the extra word. I saved the anonymous table in `summary.md`."
+  const step = Math.ceil(text.length / 24)
+  for (let end = step; ; end += step) {
+    const complete = end >= text.length
+    const part = text.slice(0, end)
+    const updatedAt = now()
+    const message = {
+      ...reply,
+      textPreview: part,
+      item: {
+        ...reply.item,
+        text: part,
+        streaming: !complete,
+        status: complete ? "completed" : "running",
+        startedAt: replyStart,
+        updatedAt,
+        completedAt: complete ? updatedAt : null,
+      },
+    }
+    publish([done, message], complete)
+    if (complete) break
+    await wait(110)
+  }
+  window.dispatchEvent(new Event("study:summary"))
+}
+
 const empty = { status: "absent", data: Option.none(), error: Option.none() }
-const threads = new Map()
 export function useEnvironmentThread(env, id) {
-  const status = useSyncExternalStore(listen, () => choice)
-  if (!env || !id) return empty
-  const key = id + status
-  if (!threads.has(key)) {
+  const replay = useAtomValue(approval, (value) => id === "thread:ren" ? value : null)
+  const status = replay?.status
+  return useMemo(() => {
+    if (!env || !id) return empty
     const worker = study.workers.find((w) => id === "thread:" + w.id)
     const turnItems = worker
       ? [timelineItem(worker.id, 0, worker.id, { text: worker.result.summary }).item]
-      : []
-    threads.set(key, {
+      : replay?.rows.map(({ item }) => item) ?? []
+    return {
       status: "live",
       error: Option.none(),
       data: Option.some({
@@ -542,12 +648,12 @@ export function useEnvironmentThread(env, id) {
           sourceItemId: item.id,
           item,
         })),
-        runs: worker
+        runs: worker || turnItems.length
           ? [
               {
                 id: "run-one",
                 threadId: id,
-                status: "completed",
+                status: worker || replay.complete ? "completed" : "running",
                 executionLocation: { host: "Exodus", cwd: "/research" },
               },
             ]
@@ -561,9 +667,8 @@ export function useEnvironmentThread(env, id) {
         proposedPlans: [],
         runtimeRequests: id === "thread:ren" && status ? [{ id: "export", status }] : [],
       }),
-    })
-  }
-  return threads.get(key)
+    }
+  }, [env, id, replay, status])
 }
 export async function offlineCommand({ input } = {}) {
   const ok = (value) => ({ _tag: "Success", value })
@@ -572,11 +677,10 @@ export async function offlineCommand({ input } = {}) {
     input.requestId === "export" &&
     input.threadId === "thread:ren" &&
     ["accept", "decline"].includes(input.decision) &&
-    !choice
+    appAtomRegistry.get(approval).status === "pending"
   ) {
-    choice = input.decision === "accept" ? "resolved" : "cancelled"
-    listeners.forEach((fn) => fn())
-    if (choice === "resolved") window.dispatchEvent(new Event("study:summary"))
+    if (input.decision === "accept") void replayExport()
+    else appAtomRegistry.set(approval, { version: 2, status: "cancelled", rows: [], complete: false })
     return ok({})
   }
   if (Object.hasOwn(study.files, input?.documentId))
@@ -625,5 +729,13 @@ const shells = Object.entries(study.chats).map(([id, messages]) => ({
   createdAt,
   source: { latestVisibleMessage: { text: messages.at(-1), createdAt } },
 }))
-export const useQuietThreadShells = () => shells
+const inbox = Atom.make((get) => {
+  const replay = get(approval)
+  if (!replay.complete) return shells
+  const { textPreview, createdAt } = replay.rows.at(-1)
+  return shells.map((shell) => shell.id === "thread:ren"
+    ? { ...shell, updatedAt: createdAt, source: { latestVisibleMessage: { text: textPreview, createdAt } } }
+    : shell)
+})
+export const useQuietThreadShells = () => useAtomValue(inbox)
 export const useOfflineCommand = () => offlineCommand
