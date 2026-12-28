@@ -1,0 +1,239 @@
+@font-face {
+  font-family: 'Exodus Title';
+  font-display: swap;
+  src: url('../../../assets/projects/exodus-title.woff') format('woff');
+}
+.a-shell:has(.x-page) main { padding-top: 0 }
+.x-page {
+  --paper: 1;
+  --grain: .05;
+  --ivory: #faf9f5;
+  --fiber: url('../../../assets/projects/exodus/paper-fiber.webp');
+  background: var(--ivory);
+  --ink: #242622;
+  --grey: #666862;
+  --accent: #ac4923;
+  --line: #24262223;
+  color: var(--ink);
+  font: 400 16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  overflow: clip;
+}
+.x-page[data-host] { background: transparent }
+.x-copy p { text-wrap: pretty }
+.x-page[data-moving] .x-roll::after { content: ""; display: block; height: 200svh }
+.x-spread {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+  overflow: clip;
+  position: relative;
+  isolation: isolate;
+}
+.x-train, .x-spread::before, .x-spread::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.x-train { display: none }
+.x-spread::before, .x-spread::after { content: '' }
+.x-spread::before { background: var(--ivory); opacity: var(--paper) }
+.x-spread::after { background: var(--fiber); opacity: calc(.20 * var(--paper)) }
+.x-page[data-moving] { --paper: 0 }
+
+.x-page[data-moving] .x-spread { position: sticky; top: 0; min-height: 100dvh }
+.x-page[data-moving] :is(.x-copy,.x-print,.x-spread .x-demo) { opacity: 0 }
+.x-page[data-moving]:not([data-host]) .x-train {
+  display: block;
+  z-index: -2;
+  height: 100dvh;
+  background: #20160e url('../../../assets/projects/exodus.webp') center/cover no-repeat;
+}
+.x-page *, .x-page *::before, .x-page *::after { box-sizing: border-box }
+.x-page button { border: 0; padding: 0; background: transparent; color: inherit }
+.x-page small { font-size: 12px; color: var(--grey) }
+.x-layout, .x-body { width: min(91%,1460px); margin-inline: auto }
+.x-layout { padding-top: max(70px,8svh) }
+.a-shell:has(.a-language) .x-layout { padding-top: max(105px,12svh) }
+.x-copy {
+  display: flex;
+  align-items: center;
+  gap: clamp(26px,3.6vw,68px);
+  margin-bottom: clamp(16px,2.4svh,30px);
+  outline: none;
+}
+.a-shell .x-copy h1 {
+  font: 400 clamp(46px,4.55vw,76px)/1.32 'Exodus Title',var(--a-brush);
+  letter-spacing: -.04em;
+  color: #1f343a;
+}
+.x-copy p { font-size: clamp(17px,1.38vw,22px); letter-spacing: -.02em; line-height: 1.55 }
+.x-copy span { display: block; color: var(--grey) }
+.x-links, .x-links a, .x-end a, .x-demo button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.x-links { gap: 24px; flex-shrink: 0; margin-left: auto }
+.x-links a, .x-end a { font-size: 15px; min-height: 44px }
+.x-links a, .x-end a { color: #364c4c; font-size: 14px; gap: 5px }
+.x-links a:hover, .x-end a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 6px }
+.x-links svg, .x-end svg { stroke-width: 1.5 }
+.a-shell .x-skip { display: none }
+.a-shell .x-page[data-moving] .x-skip {
+  position: absolute;
+  display: block;
+  top: 90px;
+  left: 6%;
+  z-index: 2;
+  background: var(--ivory);
+  padding: 6px 16px;
+}
+.x-skip:not(:focus-visible) { clip-path: inset(50%); pointer-events: none }
+.x-scene {
+  --rim: clamp(24px,2.5vw,50px);
+  --desk-height: clamp(550px,min(52vw,100svh - 236px),810px);
+  position: relative;
+  height: calc(var(--desk-height) + 2 * var(--rim));
+}
+.x-mat { position: absolute; inset: 0; pointer-events: none }
+.x-page:not([data-moving]) .x-mat { overflow: hidden }
+.x-print {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  transform-origin: center;
+}
+.x-print img { width: 100%; height: 100%; object-fit: cover; display: block }
+.x-print::after, .x-print::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../../assets/ground/home-relief.webp') center/cover;
+  opacity: var(--grain);
+  mix-blend-mode: soft-light;
+  filter: contrast(2.2);
+}
+.x-print::after { filter: none; background: var(--fiber); opacity: var(--grain) }
+
+.x-demo { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) }
+.x-demo .x-resume {
+  place-self: center;
+  padding: 10px 16px;
+  font-size: 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  box-shadow: 0 4px 18px #1720271a;
+  border-radius: 6px;
+}
+.x-demo .x-resume:hover { color: var(--accent) }
+.x-review { margin: clamp(72px,8vw,132px) 0 }
+.x-review > div:first-child { display: flex; align-items: baseline; gap: 5%; margin-bottom: 30px }
+.x-review h2 { flex: 1 }
+.x-review p { flex: 1.35 }
+.x-review .x-scene { background: linear-gradient(125deg,#ecebe4,#d8e0db) }
+.x-review .x-window { box-shadow: 0 1px 3px #24262220,0 8px 28px #24343320 }
+.x-window {
+  position: relative;
+  margin: var(--rim) 5.3%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e9ece5;
+  box-shadow: 0 1px 2px #1c221f35,0 13px 38px #0f261e47;
+}
+.x-window iframe { width: 100%; height: 100%; display: block; border: none; opacity: 0 }
+.x-window iframe[data-ready] { opacity: 1 }
+.x-load { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; color: #526057 }
+html:has(.x-demo[data-expanded]), body:has(.x-demo[data-expanded]) { overflow: hidden }
+:is(.x-spread,.x-body):has(.x-demo[data-expanded]) { z-index: 240 }
+.x-demo[data-expanded] { position: fixed; background: var(--ivory); z-index: 1; padding-top: env(safe-area-inset-top) }
+.x-demo[data-expanded] .x-window { margin: 0; box-shadow: none; border-radius: 0 }
+
+/* The embedded reader is transparent above the live train. Keep the
+   entire reading surface opaque once the sticky spread scrolls away. */
+.x-body { position: relative; isolation: isolate }
+.x-body::before {
+  content: '';
+  position: absolute;
+  inset: 0 -50vw;
+  z-index: -1;
+  background: linear-gradient(#faf9f5d6,#faf9f5d6),var(--fiber) var(--ivory);
+  pointer-events: none;
+}
+.a-shell .x-body h2 {
+  font: 500 clamp(22px,1.9vw,33px)/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  letter-spacing: -.025em;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+.a-shell .x-caption { margin-top: 16px; font-size: 14px; color: var(--grey) }
+.x-review p, .x-end p { color: #565953; text-wrap: pretty; font-size: clamp(16px,1.15vw,19px); line-height: 1.85 }
+.a-shell .x-body p + p { margin-top: .8em }
+.x-end { padding: 42px 3% 88px; border-top: 1px solid var(--line); position: relative }
+.a-shell .x-end h2 { font-size: clamp(22px,2vw,32px) }
+.a-shell .x-end p { max-width: min(70%,44em) }
+.a-shell .x-end p + p { font-size: 14px; color: var(--grey) }
+.x-end a { position: absolute; top: 37px; right: 3% }
+@media (prefers-reduced-motion:no-preference) {
+  .x-window iframe { transition: opacity .3s }
+}
+/* The main route also has the site navigation above the reader. Allow for
+   its height while keeping the native workspace at 1:1 on a laptop. */
+@media (min-width: 861px) {
+  .a-shell:has(.a-language) .x-layout { padding-top: max(90px,10svh) }
+  .a-shell:has(.a-language) .x-scene {
+    --desk-height: clamp(512px,min(52vw,100svh - 142px - 8.5vw),810px);
+  }
+}
+@media (min-width: 1080px) {
+  /* Leave room for the native desktop columns at 1:1, then grow the mat. */
+  .x-layout, .x-body { width: min(96%,1460px) }
+  .x-window { margin-inline: clamp(1.75%,50% - 666px,5.3%) }
+}
+@media (max-width: 1079px) {
+  .x-layout, .x-body { width: 93% }
+  .x-window { margin-inline: 3% }
+}
+@media (max-width: 860px) {
+  .x-scene { --desk-height: clamp(510px,63svh,680px) }
+  .x-copy { display: grid; grid-template-columns: 1fr auto; gap: 12px }
+  .x-copy p { grid-row: 2; grid-column: 1 / -1 }
+  .x-copy span { display: inline }
+  .x-links { gap: 15px }
+  .x-review > div:first-child { display: block; margin: 0 2% 22px }
+  .a-shell .x-body h2 { margin-bottom: 10px }
+}
+@media (max-width: 620px) {
+  .x-scene { --rim: 14px; --desk-height: clamp(520px,67svh,680px) }
+  .x-window { margin-inline: 9px; border-radius: 7px }
+  .x-copy { margin: 0 2% 18px; column-gap: 5px }
+  .a-shell .x-copy h1 { font-size: clamp(30px,8.7vw,45px) }
+  .x-copy p { font-size: 16px }
+  .x-copy span { display: block }
+  .x-links { gap: 11px }
+  .x-links a { font-size: 13px; min-height: 36px; gap: 3px }
+  .x-links svg { width: 12px }
+  .a-shell .x-caption { margin: 13px 2% 0; font-size: 13px }
+  .x-end { padding: 30px 2% 64px }
+  .x-end a { position: static; width: fit-content; margin-top: 12px }
+  .a-shell .x-end p { max-width: none }
+}
+@media (max-width: 370px) {
+  .x-links a:first-child svg { display: none }
+  .x-window { margin-inline: 4px }
+}
+
+/* Leave room for the native conversation header and read-only composer. */
+@media (min-width: 861px) {
+  .x-page .x-body .x-scene { --desk-height: clamp(680px, 79svh, 860px) }
+  .x-page .x-spread .x-scene { --desk-height: clamp(680px,min(54vw,100svh - 216px),830px) }
+  .a-shell:has(.a-language) .x-spread .x-scene { --desk-height: clamp(680px,min(54vw,100svh - 132px - 8.5vw),830px) }
+}
+@media (max-width: 860px) {
+  .x-page .x-scene { --desk-height: clamp(675px,85svh,790px) }
+}

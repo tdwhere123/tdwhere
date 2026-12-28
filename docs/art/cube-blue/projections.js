@@ -42,7 +42,10 @@ export function probes(car,parts,textures){
      light.value=textures[(car?'car':dusk?'home':'day')+suffix]
    }
    valid=true
- },invalidate(){valid=false}}
+ },invalidate(){valid=false},dispose(){
+   for(const {target} of probes)target.dispose()
+   for(const material of new Set(stage.children.map(mesh=>mesh.material)))material.dispose()
+ }}
 }
 export const sampling=`
 uniform float offset;

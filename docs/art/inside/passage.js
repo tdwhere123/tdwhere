@@ -1,3 +1,4 @@
+import {seat,seatLens,windowView} from '../cube-blue/train-view.js'
 import * as T from 'three'
 import {facet} from '../cube-blue/facet.js'
 
@@ -11,7 +12,7 @@ const tracks=[
  {start:[-.148,1.065,4.43],shift:[.02156,-.02464],lens:.4,sill:2.18,
   bend:[-.125,.035],end:[-.132,.624,1.31],aim:[.042,-.565],field:.399},
  {start:[0,1.207,2.54],shift:[0,-.03668],lens:18/52,sill:1.25,
-  bend:[.094,-.045],end:[.144,1.224,-.412],aim:[-.042,.126],field:.45},
+  bend:[0,0],end:[0,seat.y,seat.z],aim:[0,seat.aim],field:seat.field},
  {start:[.083,1.369,2.923],shift:[-.115/2.923,-.286/2.923],lens:18/45,sill:1.205,
   bend:[.065,.005],end:[-.137,1.185,.78],aim:[-.012,-.049],field:.407},
  {start:[.084,1.528,3.03],shift:[-.084/3.075,-.446/3.075],lens:18/43,sill:1.08,
@@ -29,10 +30,10 @@ export function shot(index,t,w,h){
  const outerDistance=1/(2*Math.tan(Math.PI/9)*coverage)
  const full=lens*(1+.013/outerDistance)/(.959*coverage)
  const settle=smooth(u,.02,.935)
- const vertical=mix(full,field*Math.max(1,Math.min(1.63,1/aspect)),settle)
- const horizontal=vertical*aspect
+ const vertical=mix(full,index===1?seatLens(aspect):field*Math.max(1,Math.min(1.63,1/aspect)),settle)
  const cx=mix(shift[0],aim[0],u)-bend[0]*curve*.13
  const cy=mix(shift[1]+.014*full,aim[1],smooth(u,.19,1))
+ const horizontal=vertical*aspect
  const depth=start[2]-sill
  const edge=depth*2*lens/.959
  const opening=[start[0]+depth*shift[0],start[1]+depth*shift[1],sill]
@@ -75,9 +76,9 @@ export function passage(renderer,rooms,scene,faces){
  stage.add(plane)
  const screenCam=new T.OrthographicCamera(-1,1,1,-1,.01,2)
  screenCam.position.z=1
- function enter(index,t,time){
+ function enter(index,t,time,progress=0){
    const room=rooms[index],frame=frames[index]
-   const view=shot(index,t,innerWidth,innerHeight)
+   const view=index===1 && t>=1 ? windowView(innerWidth,innerHeight,progress) : shot(index,t,innerWidth,innerHeight)
    renderer.getDrawingBufferSize(screen)
    const scale=Math.min(1,1480/Math.max(screen.x,screen.y))
    view.rows=Math.round(screen.y*scale)
@@ -86,7 +87,7 @@ export function passage(renderer,rooms,scene,faces){
    renderer.setRenderTarget(null)
    const d=view.z-view.sill
    const margin=view.edge*.47
-   const covered=d<=0 || (
+   const covered=t>=1 || d<=0 || (
      Math.abs(view.x+d*view.cx-view.opening[0])+d*view.horizontal < margin &&
      Math.abs(view.y+d*view.cy-view.opening[1])+d*view.vertical < margin)
    if(covered){

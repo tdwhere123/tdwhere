@@ -14,7 +14,7 @@
 body{margin:0;overflow:hidden;background:#071428;color:var(--ivory);font:17px Wen,serif}
 body,main{position:fixed;inset:0}
 main{background:#071428 url(data:image/webp;base64,@poster.webp) no-repeat center/cover;touch-action:none;user-select:none;transition:opacity .5s,transform .68s var(--beat)}
-@media(max-aspect-ratio:1/1){main{background-size:147vw auto;background-image:url(data:image/webp;base64,@poster.webp),radial-gradient(#132c46,#071428 70%);background-size:147vw auto,cover}}
+@media(max-aspect-ratio:1/1){main{background-image:url(data:image/webp;base64,@portrait.webp),radial-gradient(#132c46,#071428 70%);background-size:@portraitWidth auto,cover}}
 canvas{display:block;opacity:0;transition:opacity .6s}
 .ready canvas{opacity:1}
 button,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;text-decoration:none;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -43,6 +43,9 @@ footer a:is(:hover,:focus-visible,.lit){color:var(--ivory)}
 /* Keep the project links reachable with Tab and when the 3D scene is unavailable. */
 nav{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;font:14px DM,monospace}
 body:not(.failed) nav a:not(:focus-visible){position:absolute;clip-path:inset(50%);width:1px;height:1px;min-height:0;overflow:hidden;pointer-events:none}
+.failed nav{top:calc(9vh + 24px);bottom:auto;color:var(--mute);white-space:nowrap}
+@media(max-width:530px){.failed nav{top:calc(11vh + 22px);font-size:13px;gap:14px}}
+@media(max-height:500px){.failed nav{top:auto;bottom:48px}}
 nav a:focus-visible{background:#071428;padding:0 10px}
 #stage[data-hit]{cursor:pointer}
 #stage.drag{cursor:grabbing}
@@ -51,6 +54,8 @@ nav a:focus-visible{background:#071428;padding:0 10px}
 .entering #stage{cursor:default}
 #reader{position:fixed;inset:0;z-index:10;border:0;width:100%;height:100%;pointer-events:none;visibility:hidden;background:#0a1428;color-scheme:light}
 .reading #stage{visibility:hidden}
+#reader[data-train]{background:transparent}
+.reading:has(#reader[data-train]) #stage{visibility:visible}
 .leaving main{opacity:.08}
 .leaving[data-dest=blog] main{transform:translateY(-29%) scale(1.3);transform-origin:50% 80%}
 .leaving[data-dest=about] main{transform:scale(1.72);transform-origin:74% 60%}

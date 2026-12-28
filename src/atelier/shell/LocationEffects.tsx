@@ -35,7 +35,7 @@ export default function LocationEffects() {
     if (pathname.startsWith('/film/')) document.title = 'Film · 阿黄'
     else if (pathname.startsWith('/former/')) document.title = '旧址 · 阿黄'
     else if (!pathname.startsWith('/blog/'))
-      document.title = `${({ '/': 'tdwhere', '/projects': 'Projects', '/film': 'Film', '/alaya': 'Alaya', '/do-it': 'do-it', '/sentinel': 'SENTINEL', '/about': 'About', '/blog': 'Notes', '/former': '旧址', '/playground': 'Elsewhere' } as Record<string, string>)[pathname] || '404'} · 阿黄`
+      document.title = `${({ '/': 'tdwhere', '/projects': 'Projects', '/film': 'Film', '/alaya': 'Alaya', '/exodus': 'Exodus', '/do-it': 'do-it', '/sentinel': 'SENTINEL', '/about': 'About', '/blog': 'Notes', '/former': '旧址', '/playground': 'Elsewhere' } as Record<string, string>)[pathname] || '404'} · 阿黄`
     return () => {
       if (timer) clearTimeout(timer)
       observer?.disconnect()

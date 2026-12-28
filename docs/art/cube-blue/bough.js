@@ -3,7 +3,7 @@ import * as T from 'three'
 // A single moving light source per opening. Project the sill back into
 // the branch camera's metre-scale coordinates. Hide the source behind the
 // bark as the corresponding room turns away.
-export function lightRig(renderer,scene,camera,key,sky,rim,fill){
+export function lightRig(renderer,scene,camera,key,sky,rim,fill,{level=-.093,resolution=.46,offset=0,reflectionShader}={}){
   const lights=Array.from({length:4},()=>{
     const l=new T.PointLight(0xffffff,0,.295,2)
     scene.add(l)
@@ -20,7 +20,7 @@ export function lightRig(renderer,scene,camera,key,sky,rim,fill){
     s.vertexShader=s.vertexShader.replace('#include <project_vertex>','gl_Position=vec4(position.xy,0.,1.);')
   }
   cover.frustumCulled=false;cover.renderOrder=20
-  const level=-.093,waterLine=new T.Vector3()
+  const waterLine=new T.Vector3()
   let dirty=true,last='',wasSolo=false
   function solo(active){
     if(active===wasSolo)return
@@ -72,10 +72,12 @@ export function lightRig(renderer,scene,camera,key,sky,rim,fill){
     mirror.position.y=2*level-camera.position.y
     aim.y*=-1
     mirror.lookAt(aim.add(mirror.position))
-    reflection.setSize(Math.ceil(w*.46),Math.ceil(h*.46))
+    // Reserve space above the mirrored frustum for blossoms at wide aspect ratios.
+    if(offset)mirror.setViewOffset(w,h,0,-offset*h,w,h)
+    reflection.setSize(Math.ceil(w*resolution),Math.ceil(h*resolution))
     renderer.setRenderTarget(reflection)
     renderer.render(scene,mirror)
     renderer.setRenderTarget(null)
   }
-  return {cover,waterLine,reflection:reflection.texture,prepare,solo,mark(){dirty=true}}
+  return {cover,reflectionShader,waterLine,reflection:reflection.texture,prepare,solo,mark(){dirty=true}}
 }

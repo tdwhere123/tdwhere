@@ -111,9 +111,9 @@ function leaf(p,dir,len,facing,young){
     return [v,tone.clone().multiplyScalar(.71+.29*t),a,b]
   })
 }
-function growingTips(root,stems,leaves){
+function growingTips(root,stems,leaves,flowers,shoots,leafScale){
   // Foliage is concentrated on the living end, with a separate rear fork.
-  const shoots=[
+  shoots??=[
     [[.33,-.49,.04],[.33,-.325,-.091],[.124,-.143,-.122],[.078,.02,-.039]],
     [[.42,-.48,.03],[.645,-.224,-.156],[.691,-.05,-.194],[.626,.23,-.21]],
     [[.8,-.452,-.05],[.81,-.523,.137],[.66,-.657,.182],[.534,-.763,.135]],
@@ -129,8 +129,8 @@ function growingTips(root,stems,leaves){
     [[1.5,.024,-.044],[1.59,.122,-.26],[1.98,.13,-.46],[2.23,.36,-.52]]
   ]
   for(const [j,pts] of shoots.entries()){
-    pts[0]=anchor(root,pts[0])
-    const {g,path}=branch(pts,j===7||j===5?.034:.023,.003,col(j%2?0x674326:0x7e502a),24,9)
+    const anchored=[anchor(root,pts[0]),...pts.slice(1)]
+    const {g,path}=branch(anchored,j===7||j===5?.034:.023,.003,col(j%2?0x674326:0x7e502a),24,9)
     stems.push(g)
     const count=Math.ceil(5.4*path.getLength())+1
     for(let i=0;i<count;i++){
@@ -141,7 +141,7 @@ function growingTips(root,stems,leaves){
       const main=d.clone().multiplyScalar(.55+.55*t).addScaledVector(lateral,1.2-.4*t).normalize()
       const base=p.clone().addScaledVector(main,.055)
       stems.push(branch([p,base],.005,.0025,col(0x85733a),2,4).g)
-      const blade=leaf(base,main,range(.26,.44)*(1-.43*ease(.7,1,t)),V(range(-.63,.61),range(.25,1),range(.2,1)),t>.85)
+      const blade=leaf(base,main,leafScale*range(.26,.44)*(1-.43*ease(.7,1,t)),V(range(-.63,.61),range(.25,1),range(.2,1)),t>.85)
       // Keep room for the corolla to unfold at the ends of the shoots.
       const near=flowers.some(([,where,,size])=>{
         const ctr=point(where),pos=blade.attributes.position,v=V()
@@ -248,7 +248,7 @@ function anchor(root,from){
   }
   return nearest
 }
-function addBuds(root,stems,silk){
+function addBuds(root,stems,silk,buds){
   const parts=[],tips=[]
   for(const [from,to,r] of buds){
     const a=anchor(root,from),b=point(to),d=b.clone().sub(a).normalize(),q=Q().setFromUnitVectors(Z,d)
@@ -273,28 +273,30 @@ function addBuds(root,stems,silk){
   mesh(root,'BudCups',parts,mat('Rose buds'))
   mesh(root,'Unopened',tips,silk)
 }
-export async function makeBough(){
+export async function makeBough(study={}){
+  const blossoms=study.flowers??flowers
   seed=937216
   const root=new T.Group();root.name='Bough';root.scale.setScalar(.1)
   const stems=[],leaves=[],tracks=[]
-  await timber(root)
+  await timber(root,study.shape)
   const loader=new T.TextureLoader()
   const [base,nrm]=await Promise.all([diffuse,normal].map(url=>loader.loadAsync(url)))
   base.colorSpace=T.SRGBColorSpace
 
-  growingTips(root,stems,leaves)
+  study.grow?.(root,base,nrm)
+  growingTips(root,stems,leaves,blossoms,study.shoots,study.leafScale??1)
   const [flowerMap,flowerNormal,leafMap,leafNormal]=await Promise.all([
     atlasTexture(rose,0,true),atlasTexture(roseN,0,false),
     atlasTexture(foliage,1,true),atlasTexture(foliageN,1,false)])
 
   const variants=Array.from({length:10},(_,i)=>petalGeometry(i))
   const silk=mat('Blush silk',{roughness:.69,map:flowerMap,normalMap:flowerNormal,normalScale:new T.Vector2(.67,.67)}), filament=mat('Pollen')
-  addBuds(root,stems,silk)
+  addBuds(root,stems,silk,study.buds??buds)
   const budGreen=mat('Sepals'),cup=calyx(),pollen=crown()
   function animate(obj,key,ts,values,Kind){
     tracks.push(new Kind(obj.name+'.'+key,ts.map(x=>x*seconds),values.flat()))
   }
-  for(const [j,[origin,position,normal,size,start,drop,count]] of flowers.entries()){
+  for(const [j,[origin,position,normal,size,start,drop,count]] of blossoms.entries()){
     const facing=point(normal).normalize(),center=point(position)
     const end=center.clone().addScaledVector(facing,-.135*size)
     const foot=anchor(root,origin),elbow=foot.clone().lerp(end,.58).add(V(-.045,.065,0))

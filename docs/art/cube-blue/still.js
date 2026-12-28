@@ -76,12 +76,13 @@ export function surface(scene,rooms,rig){
         }
       }
       if(body>0.&&m.y<.23){
-        float z=q.y-line;
+${rig.reflectionShader ?? `        float z=q.y-line;
         vec2 st=vec2(v.x+warp.x/ratio,.5-line-z*1.68-warp.y);
         vec4 o=texture2D(wood,clamp(st,.002,.998));
         float f=body*(1.-smoothstep(.04,.63,-m.y))*smoothstep(-.21,.04,-m.y);
         c=mix(c,vec3(.016,.038,.071),o.a*f*.75);
         c+=f*sqrt(max(vec3(0.),o.rgb))*vec3(.39,.49,.64);
+`}
       }
       c+=hit*vec3(.076,.101,.125)+(N(gl_FragCoord.xy)-.5)*.006;
       gl_FragColor=vec4(c,1.);

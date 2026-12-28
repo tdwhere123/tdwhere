@@ -2,8 +2,9 @@ import * as T from 'three'
 
 // Edit the falling tails in this specimen only. The source branch remains reusable.
 // Petals meet slightly different heights in the staged, screen-facing pool.
-export function land(root,clip){
+export function land(root,clip,surface){
   root.updateMatrixWorld(true)
+  const spread=surface==null ? .052 : .009
   const events=[],point=new T.Vector3()
   const tracks=new Map(clip.tracks.map(t=>[t.name,t]))
   for(const track of clip.tracks){
@@ -12,7 +13,7 @@ export function land(root,clip){
     const [,flower,index]=name.split('_').map(Number)
     const light=index===flower%5
     const {times,values}=track,matrix=mesh.parent.matrixWorld
-    const level=-.087-.052*(.5+.5*Math.sin(flower*12.6+index*17+flower*1.9))
+    const level=(surface??-.087)-spread*(.5+.5*Math.sin(flower*12.6+index*17+flower*1.9))
     const at=i=>point.fromArray(values,3*i).applyMatrix4(matrix)
     let k=3
     while(k<times.length&&at(k).y>level)k++

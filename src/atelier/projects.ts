@@ -1,4 +1,5 @@
 import type { ArtName } from './paint/presets'
+import train from '@/assets/projects/exodus.webp'
 import sentinel from '@/assets/projects/sentinel.webp'
 
 type Words = [string, string]
@@ -6,7 +7,7 @@ type Words = [string, string]
 /** Each project shows a painting: procedural (`art`) or a picture of the thing itself (`image`). */
 export type Project = { to: string; name: string; kind: Words; line: Words } & ({ art: ArtName } | { image: string })
 
-/** In the order they are shown, on the home page (the first three) and on Projects. */
+/** Index order. The original underwater homepage has its own three stations. */
 export const projects: Project[] = [
   {
     to: '/alaya',
@@ -16,6 +17,16 @@ export const projects: Project[] = [
     line: [
       '给 AI agent 做的长期记忆系统：管好什么该记、什么该忘，召回时能带回原始出处。',
       'A long-term memory system for AI agents: deciding what to keep or forget, and bringing back original sources on recall.',
+    ],
+  },
+  {
+    to: '/exodus',
+    image: train,
+    name: 'Exodus',
+    kind: ['个人 AI 工作台', 'Personal AI workspace'],
+    line: [
+      '和 Bot 私聊，或把几个 Bot 拉进同一个群，一起写作和编程。',
+      'Write and code with Bots in private conversations and shared rooms.',
     ],
   },
   {

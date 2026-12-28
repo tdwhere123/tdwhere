@@ -6,7 +6,7 @@ import {explore} from './explore.js'
 
 import {makeBough,seconds} from '../bough-iii/model.js'
 const $=s=>document.querySelector(s)
-async function main(){
+async function main(study={}){
   const stage=$('#stage')
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(28,1,.002,6)
   const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
@@ -27,7 +27,7 @@ async function main(){
   key.shadow.mapSize.set(1536,1536);key.shadow.normalBias=.00033;key.shadow.bias=-.00014;key.shadow.radius=2
   const rim=light(0xffe6ce,3.12,[.22,.37,-.52])
   const fill=light(0xc6e0ff,.62,[.53,.25,.55])
-  const [{root,clip},views]=await Promise.all([makeBough(),compose(renderer)])
+  const [{root,clip},views]=await Promise.all([makeBough(study),compose(renderer)])
   // Approximate the soft transmitted light of a thin petal on the unlit side.
   const petal=root.getObjectByName('Petal_0_0').material
   petal.onBeforeCompile=shader=>{
@@ -45,8 +45,9 @@ async function main(){
       #include <opaque_fragment>`)
   }
   scene.add(root)
-  const rig=lightRig(renderer,scene,camera,key,sky,rim,fill)
-  const landings=land(root,clip)
+  if(study.accent)light(...study.accent)
+  const rig=lightRig(renderer,scene,camera,key,sky,rim,fill,study)
+  const landings=land(root,clip,study.level)
   const mixer=new T.AnimationMixer(root),action=mixer.clipAction(clip)
   action.setLoop(T.LoopOnce);action.clampWhenFinished=true;action.play()
   renderer.shadowMap.autoUpdate=false
@@ -100,4 +101,6 @@ async function main(){
   stage.append(canvas)
   explore({canvas,render,resize,hit,portals})
 }
-main().catch(e=>{console.error(e);document.body.classList.add('failed')})
+export function launch(study){
+  return main(study).catch(e=>{console.error(e);document.body.classList.add('failed')})
+}

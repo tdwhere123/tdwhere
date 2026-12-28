@@ -140,9 +140,18 @@ export function explore({canvas,render,resize,hit,portals}){
     const index=anchors.indexOf(link)
     if(index>=0){
       trip={path:crossing(state,index),index,link,pose:{...state},page:prepare(index)}
+      if(index===1){
+        const owner=trip
+        trip.page.frame.drawTrain=(progress,dt)=>{
+          if(trip!==owner||!trip.reading||paused)return
+          state.flight.progress=progress
+          state.phase+=dt
+          render(state)
+        }
+      }
       trip.timer=setTimeout(()=>{
-        if(trip&&!trip.page.ready()){resume();location.assign(link.href)}
-      },12000)
+        if(trip&&!trip.page.ready()){resume();(document.querySelector('base')?window.parent:window).location.assign(link.href)}
+      },60000)
       fingers.clear();drag=null;pending=null;indicate(null)
       stage.classList.remove('drag')
       body.classList.add('entering')
@@ -150,7 +159,7 @@ export function explore({canvas,render,resize,hit,portals}){
       return
     }
     body.classList.add('leaving')
-    leaving=setTimeout(()=>location.assign(link.href),paused?0:465)
+    leaving=setTimeout(()=>(document.querySelector('base')?window.parent:window).location.assign(link.href),paused?0:465)
   }
   function resume(){
     clearTimeout(leaving);leaving=0;last=0
@@ -174,7 +183,21 @@ export function explore({canvas,render,resize,hit,portals}){
       trip.reading=false
       trip.page.frame.inert=true
       trip.page.frame.blur()
-      trip.path.cancel();last=0;wake()
+      const reader=trip.page.frame.contentWindow
+      if(trip.index===1&&!paused&&reader.scrollY>0){
+        // Browser Back from below the fold also travels via the window.
+        const start=Math.min(reader.scrollY,reader.innerHeight*2)
+        const begin=performance.now(),owner=trip
+        function reverse(now){
+          if(owner!==trip)return
+          const u=Math.min(1,(now-begin)/830)
+          reader.scrollTo(0,start*(1-u*u*(3-2*u)))
+          if(u<1)requestAnimationFrame(reverse)
+          else {trip.reading=false;trip.path.cancel();last=0;wake()}
+        }
+        trip.reading=true
+        requestAnimationFrame(reverse)
+      }else{trip.path.cancel();last=0;wake()}
     }else if(route>=0&&!trip)leave(anchors[route],true)
   })
   anchors.forEach((a,i)=>a.onclick=e=>{

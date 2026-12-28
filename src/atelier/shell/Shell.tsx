@@ -32,7 +32,7 @@ function PageReady({ path, report }: { path: string; report: (path: string) => v
 }
 
 function pageOf(pathname: string) {
-  if (pathname === '/') return 'home'
+  if (pathname === '/painting') return 'home'
   if (pathname.startsWith('/film/')) return 'viewer'
   if (pathname === '/blog' || pathname.startsWith('/blog/')) return 'notes'
   return undefined
@@ -64,11 +64,11 @@ export default function Shell() {
     [last, setLast] = useState(pathname)
   if (last !== pathname) {
     setLast(pathname)
-    setParting(last === '/' && pathname !== '/' && !quiet)
+    setParting(last === '/painting' && pathname !== '/painting' && !quiet)
   }
   const tiding = parting && arrived === pathname
   useEffect(() => {
-    if (pathname === '/') paint('home', { type: 'part', y: null })
+    if (pathname === '/painting') paint('home', { type: 'part', y: null })
     if (!tiding) return
     paint('home', { type: 'part', y: innerHeight / 2 })
     const timer = setTimeout(() => setParting(false), PART_MS)
@@ -76,12 +76,12 @@ export default function Shell() {
   }, [tiding, pathname])
   // the page's headings come up out of their slots once it has arrived (home waits for the opening)
   useEffect(() => {
-    if (arrived !== pathname || !main.current || (pathname === '/' && !opened)) return
+    if (arrived !== pathname || !main.current || (pathname === '/painting' && !opened)) return
     return enter(main.current)
   }, [arrived, pathname, opened])
   return (
     <div className="a-shell" data-tone={tone} data-page={pageOf(pathname)} data-opened={opened ? '' : undefined}>
-      {(pathname === '/' || parting) && <HomeFrame covering={parting} parting={tiding} opening={!opened} />}
+      {(pathname === '/painting' || parting) && <HomeFrame covering={parting} parting={tiding} opening={!opened} />}
       {opening && !opened && <Opening />}
       {parting && !tiding && <p className="a-route-wait" role="status">{w('正在打开…', 'Opening…')}</p>}
       <WetTrail tone={tone} />

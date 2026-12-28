@@ -414,7 +414,7 @@ export default function Home() {
     glideTo(targetY)
   }
 
-  const shown = projects.slice(0, 3)
+  const shown = STATIONS.map(({ id }) => projects.find((project) => project.to === `/${id}`)!)
 
   return (
     <div className="a-home" ref={root} data-still={quiet ? '' : undefined}>

@@ -23,7 +23,7 @@ export async function compose(renderer){
   let center=0,bottom=0,width=0
   const enter=passage(renderer,rooms,scene,faces)
   function draw({angle,zoom,peek,pitch,phase,settling,flight},hits){
-    if(flight)return enter(flight.index,flight.t,phase)
+    if(flight)return enter(flight.index,flight.t,phase,flight.progress)
     const dusk=true,painting=5,night=true
     water.impacts(hits)
     const h=innerHeight,w=innerWidth,portrait=w<h

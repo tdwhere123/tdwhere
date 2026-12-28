@@ -13,16 +13,15 @@ a{color:inherit}
 .a-shell #content{padding:0}
 .a-shell #content :is(.a-doit-hero,.a-alaya-hero,.a-sentinel-hero){min-height:100svh;padding-top:max(78px,11vh)}
 .a-shell #content .a-sentinel-hero h1{font-size:clamp(46px,6.6vw,118px)}
-.exodus{min-height:100svh;isolation:isolate;position:relative;display:flex;align-items:center;background:#09192a;color:#fcf4dc;padding:96px 7vw}
-.exodus .water{position:absolute;inset:0;background-size:cover;background-position:center;z-index:-1;mask-image:linear-gradient(101deg,transparent 1%,#0002 32%,#000b 70%,#000)}
-.exodus .copy{max-width:min(490px,47vw);text-wrap:pretty}
-.a-shell .exodus h1{font-size:clamp(50px,7.7vw,139px);line-height:1.34}
-.a-shell .exodus h2{font-size:clamp(21px,2vw,34px);font-weight:400;margin:1.5rem 0 .6rem}
-.a-shell .exodus p{font-size:clamp(15px,1.2vw,19px);line-height:2;max-width:28em}
-.exodus a{display:inline-flex;align-items:center;gap:6px;margin-top:2rem;border-bottom:1px solid currentColor;font:14px var(--a-mono);padding-bottom:4px}
+.a-shell .x-lang{position:fixed;z-index:55;right:5vw;top:max(12px,env(safe-area-inset-top));font:13px var(--a-mono);width:44px;height:44px}
+body[data-project="/exodus"] .a-shell :is(.x-lang,.homecoming){color:#fff9e9;mix-blend-mode:difference}
+body[data-project="/exodus"] .x-page::after{
+  content:"";position:fixed;z-index:50;inset:0 0 auto;pointer-events:none;
+  height:calc(74px + env(safe-area-inset-top));opacity:var(--paper);
+  background:linear-gradient(var(--ivory) 5%,#f7f4e9eb 44%,transparent);
+}
+body[data-project="/exodus"]:has(.x-page[data-host]),body[data-project="/exodus"] .a-shell:has(.x-page[data-host]){background:transparent}
 @media(max-width:700px){
-  .exodus .copy{max-width:100%}
-  .exodus .water{mask-image:linear-gradient(#0009,transparent 39%,#0001 70%,#0008)}
   .a-shell #content .a-sentinel-hero h1{font-size:13vw}
 }
 /* Let the edge of the last camera view persist as the first page illustration. */

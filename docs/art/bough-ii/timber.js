@@ -60,7 +60,13 @@ function grain(x,y,z){
   const bend=-.39+.195*bell((x+1.19)/.19)+.23*bell((x-.27)/.255)-.126*bell((x-.98)/.48)+.68*smooth(1,2.45,x)
   return V(-2.72+t*4.59,bend+h*cos(a)-d*sin(a),.095*sin(x*3.4)+h*sin(a)+d*cos(a))
 }
-export async function timber(root){
+export async function timber(root,shape){
+  if(shape){
+    const material=await surface('Drift',[logD,logN,logA],0xfff6e8)
+    const mesh=new T.Mesh(read(trunk,logBytes,0,(x,y,z)=>shape(grain(x,y,z))),material)
+    mesh.name='Bole';mesh.castShadow=mesh.receiveShadow=true;root.add(mesh)
+    return
+  }
   const [log,twig]=await Promise.all([surface('Drift',[logD,logN,logA],0xffe9d8),surface('Knot',[stickD,stickN,stickA],0xe6bf9a)])
   const add=(name,g,m)=>{
     const obj=new T.Mesh(g,m);obj.name=name;obj.castShadow=obj.receiveShadow=true;root.add(obj)

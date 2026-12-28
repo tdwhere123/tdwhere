@@ -21,7 +21,7 @@ function seen() {
 export function decideOpening(path: string, quiet: boolean) {
   if (decided) return !done
   decided = true
-  done = !(path === '/' && !quiet && !seen())
+  done = !(path === '/painting' && !quiet && !seen())
   return !done
 }
 

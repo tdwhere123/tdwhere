@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "sync:exodus": "node docs/art/inside/exodus-desk/sync.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",

@@ -7,9 +7,9 @@ import fs from 'node:fs'
 import puppeteer from 'puppeteer-core'
 
 const BASE = process.argv[2] || 'http://localhost:4173/tdwhere/'
-const ROUTES = ['', 'projects', 'film', 'alaya', 'do-it', 'sentinel', 'blog', 'blog/day-1-myth', 'former', 'about', 'playground', 'no-such-route']
+const ROUTES = ['', 'painting', 'projects', 'film', 'alaya', 'exodus', 'do-it', 'sentinel', 'blog', 'blog/day-1-myth', 'former', 'about', 'playground', 'no-such-route']
 const FORMER_ERAS = ['former/cube', 'former/field', 'former/atelier', 'former/pond', 'former/pool', 'former/lake']
-const HERO = new Set(['', 'alaya', 'do-it', 'about', 'playground', 'no-such-route'])
+const HERO = new Set(['painting', 'alaya', 'do-it', 'about', 'playground', 'no-such-route'])
 const WEBGL_NOISE = /WebGL|WEBGL|createWebGLContext|getContext/i
 
 function findChrome() {
@@ -87,7 +87,15 @@ async function main() {
       if (!res || status >= 400) throw new Error(`navigate ${url} status=${status}`)
 
       await page.waitForSelector('main#content', { timeout: 15000 })
-      await page.waitForFunction(
+      if (route === '') {
+        const studio = await (await page.waitForSelector('main#content iframe')).contentFrame()
+        await studio.waitForSelector('#stage')
+        await studio.waitForSelector('body.ready, body.failed', { timeout: 90000 })
+        const links = await studio.$$eval('nav a, footer a', nodes => nodes.map(a => a.href))
+        const expected = ['alaya', 'exodus', 'sentinel', 'do-it', 'blog', 'about'].map(resolveUrl)
+        if (JSON.stringify(links) !== JSON.stringify(expected)) throw Error('Incorrect studio destinations')
+        ok('home · four rooms, notes and about')
+      } else await page.waitForFunction(
         () => !document.querySelector('main#content > .a-loading') && (document.querySelector('main#content')?.innerText || '').trim().length > 0,
         { timeout: 15000 },
       )
@@ -102,6 +110,51 @@ async function main() {
         ok(`${label} · hero art`)
       }
 
+      if (route === 'exodus') {
+        await page.waitForFunction(() =>
+          document.querySelector('.x-print img')?.naturalWidth > 0 &&
+          document.querySelector('.x-copy h1')?.textContent === 'Exodus' &&
+          document.querySelectorAll('.x-links a[href^="https://github.com/tdwhere123/Exodus"]').length === 2
+        )
+        ok('exodus · night train and project links')
+        // Exercise the published binary as served, including HTTP content encoding.
+        const frame = await page.waitForSelector('[data-scene=proof] iframe[data-ready]', { timeout: 90000 })
+        // The train scene keeps the workspace inert until the camera has
+        // reached the printed page. Use the reader's skip action first.
+        if (await page.$('.x-page[data-moving]')) {
+          await page.$eval('.x-skip', button => button.click())
+        }
+        await page.waitForFunction(() => !document.querySelector('[data-scene=proof]').inert)
+        const workspace = await frame.contentFrame()
+        const nav = '[data-ex-navigation-toggle]'
+        for (const expanded of [true, false]) {
+          await workspace.waitForSelector(nav + '[aria-expanded="' + expanded + '"]', { timeout: 7000 })
+          if (await workspace.$('[data-ex-navigation-drawer]')) throw Error('Unexpected desktop drawer')
+          await workspace.click(nav)
+        }
+        await workspace.waitForSelector('[data-ex-nav-rail][data-expanded=true]', { timeout: 7000 })
+        if (await workspace.$('[data-ex-navigation-drawer]')) throw Error('Unexpected desktop drawer')
+        ok('exodus · inline navigation collapses and reopens')
+        await workspace.waitForSelector('[data-slot=worker-stack]')
+        await workspace.waitForSelector('[data-slot=fork-anchor]')
+        await workspace.waitForSelector('[data-slot=matter-entry]')
+        if (!await workspace.$eval('[data-slot=composer-input]', el => el.disabled || el.readOnly)) throw new Error('Exodus composer is writable')
+        await page.$eval('[data-scene=approval]', el => el.scrollIntoView({ block: 'center' }))
+        const approval = await page.waitForSelector('[data-scene=approval] iframe[data-ready]', { timeout: 90000 })
+        const ren = await approval.contentFrame()
+        await ren.waitForSelector('[data-request-status=pending]')
+        await ren.click('[data-slot=timeline-runtime-request-actions] button:first-child')
+        await ren.waitForSelector('[data-request-status=cancelled]', { timeout: 10000 })
+        if (await ren.$('[aria-label="summary.md"]')) throw new Error('Declined request produced output')
+        await page.$eval('[data-scene=review]', el => el.scrollIntoView({ block: 'center' }))
+        const review = await page.waitForSelector('[data-scene=review] iframe[data-ready]', { timeout: 90000 })
+        const room = await review.contentFrame()
+        await room.waitForSelector('[data-slot=room-header]')
+        const closed = '[data-ex-workbench-toggle][aria-pressed=false]'
+        if (await room.$(closed)) await room.click(closed)
+        await room.waitForSelector('[data-slot=file-explorer-markdown-wrap]')
+        ok('exodus · conversations, decline and review')
+      }
       // SENTINEL's illustration is the machine, not an Art field.
       if (route === 'sentinel') {
         await page.waitForSelector('.a-machine-stage canvas, .a-machine-stage[data-flat]')
@@ -161,7 +214,7 @@ async function main() {
       page.off('pageerror', onError)
     }
 
-    await page.goto(resolveUrl(''), { waitUntil: 'domcontentloaded', timeout: 60000 })
+    await page.goto(resolveUrl('painting'), { waitUntil: 'domcontentloaded', timeout: 60000 })
     await page.waitForSelector('.a-language', { timeout: 15000 })
     if (!(await clickLang(page, 'EN'))) throw new Error('EN toggle missing')
     await wait(400)

@@ -61,3 +61,26 @@ for(let i=0;i<4;i++){
  assert.equal(path.advance(.01,true),'cancelled')
  assert.equal(s.flight,null)
 }
+
+// The scroll starts exactly at the seat. Match the painting to the
+// same ray on the glass at every aspect, including the edges outside the crop.
+import {printWidth, windowView} from '../cube-blue/train-view.js'
+for(const [w,h] of [[1360,840],[390,844],[844,390],[3440,1440]]){
+ const cam=new PerspectiveCamera()
+ const start=shot(1,1,w,h),seat=windowView(w,h,0)
+ for(const key of ['z','y','vertical','horizontal','cx','cy'])near(start[key],seat[key])
+ let previous=Infinity
+ for(let k=0;k<=100;k++){
+   const v=windowView(w,h,k/100)
+   assert.ok(v.z<previous && v.y>1.129)
+   previous=v.z
+   v.project(cam)
+ }
+ const width=printWidth(w,h)
+ for(const u of [0,.36,1])for(const v of [0,.55,1]){
+   const ray=new Vector3(2.30*(u-.5),1.354+2.30*1206/1600*(.5-v),-1.108).project(cam)
+   near((ray.x+1)*w/2,w/2+(u-.5)*width)
+   near((1-ray.y)*h/2,h/2+(v-.5)*width*1206/1600)
+ }
+}
+console.log('Exodus seat and painting registration OK')

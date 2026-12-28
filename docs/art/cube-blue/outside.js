@@ -14,7 +14,7 @@ void main(){
 export const painting=functions+`
 varying vec3 p;
 uniform sampler2D work,other;
-uniform float change,time;
+uniform float change,time,dry;
 uniform vec4 stroke;
 uniform vec2 horizon;
 vec3 oils(sampler2D art,vec2 uv,float y){
@@ -32,10 +32,10 @@ vec3 oils(sampler2D art,vec2 uv,float y){
  vec2 b=(p.xy-stroke.xy)/vec2(4.13,2.61);
  float f=exp(-dot(b*vec2(1.52,1.),b*vec2(1.52,1.))*105.)*stroke.w;
  q+=f*vec2(.046,.019)*sin(length(b)*47.-(t-stroke.z)*3.);
- vec3 ink=texture2D(art,q).rgb;
+ vec3 ink=texture2D(art,mix(q,uv,dry)).rgb;
  float lum=dot(ink,vec3(.4,.45,.15));
- ink*=1.+water*.16*sin(uv.y*142.+t*2.+a*3.);
- ink+=water*smoothstep(.644,.84,a)*(.22+lum)*vec3(.54,.38,.19);
+ ink*=1.+(1.-dry)*water*.16*sin(uv.y*142.+t*2.+a*3.);
+ ink+=(1.-dry)*water*smoothstep(.644,.84,a)*(.22+lum)*vec3(.54,.38,.19);
  return ink;
 }
 void main(){
@@ -47,12 +47,12 @@ void main(){
  // Sampling the distant card alone would pull its borders across the window.
  vec3 ray=p-cameraPosition;
  vec2 pane=cameraPosition.xy+ray.xy*((-1.108-cameraPosition.z)/ray.z);
- vec2 painted=(pane-vec2(0.,1.354))/vec2(2.30,1.55)+.5;
+ vec2 painted=(pane-vec2(0.,1.354))/vec2(2.30,mix(1.55,2.30*1206./1600.,dry))+.5;
  q=mix(q,painted,1.-smoothstep(.85,2.54,cameraPosition.z));
  vec3 a=oils(work,q,horizon.x);
  if(change>0.)a=mix(a,oils(other,q,horizon.y),change);
  float vignette=1.-.19*smoothstep(.25,.85,length(q-.5));
- gl_FragColor=vec4(a*1.025*vignette+.003,1.);
+ gl_FragColor=vec4(mix(a*1.025*vignette+.003,a,dry),1.);
 }`
 export const pool=functions+`
 uniform sampler2D reflection;
