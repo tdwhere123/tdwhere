@@ -38,7 +38,9 @@ const single = Atom.make(project)
 environmentProjects.projectAtom = () => single
 environmentProjects.projectsAtom = Atom.make([project])
 
-targets.setSession({ environmentId: "paper", localSubjectId: "demo", canSend: false })
+// Render the normal Composer in the local demo. memory.js locks its inputs
+// and offlineCommand never forwards a message to an environment.
+targets.setSession({ environmentId: "paper", localSubjectId: "demo", canSend: true })
 const approval = document.documentElement.dataset.scene === "approval"
 const review = document.documentElement.dataset.scene === "review"
 const initial = review ? "room" : approval ? "ren" : "mira"

@@ -65,9 +65,16 @@ const writeButtons = [
   '[data-slot="file-explorer-convert-action"] button',
   '[data-slot="reference-in-chat-button"]',
   '[data-slot="composer-send-button"]',
-  '[data-slot="composer-file-input"]',
+  '[data-slot="composer-icon-btn"]',
+  '[data-slot="voice-dictation-trigger"]',
+  '[data-slot="voice-dictation-setup-trigger"]',
   "input[type=file]",
 ].join(",")
+// Keep Enter (including configured modifier shortcuts) out of the native
+// send handler even when a Worker reference has populated the local draft.
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.closest('[data-slot="composer-input"]')) stop(event)
+}, true)
 function protect(root) {
   for (const input of root.querySelectorAll(
     "textarea,input:not([type=checkbox]):not([type=radio]):not([type=range])",

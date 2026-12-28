@@ -870,7 +870,7 @@ export async function offlineCommand({ input } = {}) {
   return { _tag: "Failure", cause: Cause.fail("Read-only") }
 }
 
-const model = { instanceId: "pi", effort: null, model: "replay/showcase" }
+const model = { instanceId: "pi", effort: "high", model: "openai/gpt-6.3-astra" }
 const providers = [
   {
     instanceId: "pi",
@@ -882,7 +882,24 @@ const providers = [
     status: "ready",
     auth: { status: "authenticated" },
     checkedAt: createdAt,
-    models: [{ slug: model.model, name: "Showcase (replay)", isCustom: false, capabilities: null }],
+    models: [
+      {
+        slug: model.model,
+        name: "GPT-6.3 Astra",
+        isCustom: false,
+        capabilities: {
+          optionDescriptors: [
+            {
+              type: "select",
+              id: "reasoning_effort",
+              role: "reasoning",
+              label: "Reasoning effort",
+              options: [{ id: model.effort, label: model.effort }],
+            },
+          ],
+        },
+      },
+    ],
     slashCommands: [],
     skills: [],
   },

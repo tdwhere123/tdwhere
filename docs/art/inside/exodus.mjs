@@ -54,10 +54,20 @@ try{
   }
   const readonly=async frame=>{
     assert.equal(await frame.$('[contenteditable=true], [data-lab-root]'),null)
-    assert.ok(await frame.$eval('[data-slot=composer-input]',e=>e.readOnly||e.disabled))
+    assert.equal(await frame.$('[data-slot=composer-readonly-note]'),null)
+    const input=await frame.waitForSelector('[data-slot=composer-input]',{visible:true})
+    assert.ok(await input.evaluate(el=>el.readOnly))
+    assert.ok(await frame.$eval('[data-slot=composer-send-button]',el=>el.disabled))
   }
   await desk.waitForSelector('[data-slot=matter-entry]',{visible:true})
   await readonly(desk)
+  assert.equal(await desk.$eval('[data-slot=composer-model-label]',el=>el.textContent),'GPT-6.3 Astra')
+  assert.match(await desk.$eval('[data-slot=composer-model-effort]',el=>el.textContent),/high/)
+  await click(desk,'[data-slot=composer-input]')
+  await tab.keyboard.type('test')
+  await tab.keyboard.sendCharacter('输入')
+  await tab.keyboard.press('Enter')
+  assert.equal(await desk.$eval('[data-slot=composer-input]',el=>el.value),'')
   await click(desk,'[data-slot=matter-entry]')
   await desk.waitForSelector('[data-slot=matter-intro]',{visible:true})
   const history='[data-slot=conversation-timeline-list]'
