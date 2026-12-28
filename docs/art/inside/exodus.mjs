@@ -60,14 +60,43 @@ try{
   await readonly(desk)
   await click(desk,'[data-slot=matter-entry]')
   await desk.waitForSelector('[data-slot=matter-intro]',{visible:true})
-  await click(desk,'[data-slot=worker-stack-trigger]')
-  await click(desk,'[data-slot=worker-open]')
-  await click(desk,'[data-slot=worker-view-header] button')
-  await click(desk,'[data-slot=fork-anchor] button')
+  const history='[data-slot=conversation-timeline-list]'
+  const waitForText=async (selector,text)=>desk.waitForFunction((sel,t)=>
+    [...document.querySelectorAll(sel)].some(e=>e.clientHeight && e.innerText.includes(t)),{timeout:22000,polling:150},selector,text)
+  const fork='[data-slot=fork-anchor] button'
+  const returnFromFork='[data-slot=fork-header] button'
+  const stack='[data-slot=worker-stack-trigger]'
+  const openWorker='[data-slot=worker-open]'
+  const traceInWorker='[data-slot=worker-view] [data-slot=tool-trace-trigger]'
+  const result='[data-slot=worker-result-prose]'
+  const back='[data-slot=worker-view-header] button'
+  await click(desk,fork)
+  await waitForText(history,'还是分不开')
+  await waitForText(history,'如果还是八个人')
+  await waitForText(history,'各有四人先用')
+  await click(desk,returnFromFork)
+  await click(desk,stack)
+  for(const [name,output,report] of [
+    ['复核','P02 从 9 降到 8','五人多记、两人少记、一人不变'],
+    ['摘要','共 72 个词','这一差异也可能来自练习'],
+  ]){
+    if(!await desk.$(openWorker)) await click(desk,stack)
+    await click(desk,openWorker+'[aria-label*="'+name+'"]')
+    await desk.waitForSelector(traceInWorker+'[data-status=running]',{visible:true,timeout:12000})
+    assert.equal(await desk.$(result),null)
+    await waitForText(result,output)
+    await click(desk,traceInWorker+'[data-status=done]')
+    await desk.waitForFunction(()=>document.querySelectorAll('[data-slot=worker-view] [data-slot=tool-trace-step][data-status=done]').length===2)
+    await click(desk,back)
+    await waitForText(history,report)
+  }
+  await click(desk,fork)
+  await waitForText(history,'各有四人先用')
   const proofWindow = '[data-scene=proof]'
   await click(desk,'[data-ex-window-controls] button:nth-last-child(3)')
   await click(reader,proofWindow+' .x-resume')
-  await click(desk,'[data-slot=fork-header] button')
+  await click(desk,returnFromFork)
+  await waitForText(history,'这一差异也可能来自练习')
   await click(desk,'[data-ex-window-close]')
   await reader.waitForSelector(proofWindow+' iframe',{hidden:true})
   await click(reader,proofWindow+' .x-resume')

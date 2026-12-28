@@ -15,9 +15,9 @@ corepack pnpm --filter '@exodus/web...' install --frozen-lockfile --ignore-scrip
 ```sh
 npm run sync:exodus -- /path/to/Exodus
 npm run build
-mkdir -p /workspace/Exodus11
-node docs/art/inside/build.mjs --rest /workspace/Exodus11/Home.html --exodus
-OUT=/workspace/Exodus11 node docs/art/inside/exodus.mjs
+mkdir -p /workspace/Exodus13
+node docs/art/inside/build.mjs --rest /workspace/Exodus13/Home.html --exodus
+OUT=/workspace/Exodus13 node docs/art/inside/exodus.mjs
 ```
 
 使用 Node 24。同步脚本读取本地工作树，包含尚未提交的修改，revision.txt 只记录 HEAD。需要可复现版本时使用干净的提交。脚本在 apps/web 下临时构建，结束时清理，不修改 Exodus 源文件。遇到上游接口或样例变动，先核对 portfolio.tsx 中的属性和 portfolio.mjs 中的只读数据绑定。构建或标记校验失败时保留已有资产。升级后仍须检查头像、消息、事项和文件浏览器。
@@ -28,7 +28,9 @@ OUT=/workspace/Exodus11 node docs/art/inside/exodus.mjs
 
 | 场景 | 打开方式 | 验收 |
 | --- | --- | --- |
-| Mira 与事项 | 点击主会话里的分支，或展开 Worker | 分支有独立的原生标签和返回按钮。Worker 详情在工作台中打开。事项列表可查看详情 |
+| Mira 与分支 | 点击「先听雨声会怎样？」的「打开分支」 | 在原生分支里看到两轮问答与分组表。返回主对话再打开分支时保留进度，分组表不会写入主对话 |
+| Worker | 展开委派记录，分别点两个任务名 | 每个任务首次打开才从排队转为执行。详情内有两步工具记录，可展开查看输出。任务结束后 Mira 在主对话中回复，两项完成后再给出摘要改写。停止任务不会产生成功回报 |
+| 事项 | 打开工作台中的事项 | 能从事项列表打开详情 |
 | Ren 与审批 | 在文件树切换记录、CSV 与 Python 源文件，再点审批卡片 | 拒绝后仅显示取消。允许一次后在原生时间线依次看到命令执行、可展开的输出和 Ren 的流式回复。回复结束后文件树中出现 summary.md，宽屏工作台展开时自动打开。全程使用模拟数据，不运行系统命令 |
 | 论文讨论 | 在群聊旁边展开或收起文件树 | 能在手稿、八组配对记录与实验方案之间切换，不能进入编辑模式 |
 
@@ -36,7 +38,7 @@ OUT=/workspace/Exodus11 node docs/art/inside/exodus.mjs
 
 portfolio.tsx 直接挂载 Exodus 首页路由使用的 ExodusAppWorkspace。它注册原生视图、加载工作区会话、联系人、会话时间线、输入区、事项和文件浏览器。起始布局通过 defaultSpaceStore 指定。左栏沿用 Exodus 的默认展开偏好和原生切换按钮。每个演示按实际嵌入宽度给导航和中栏留出空间，再从产品视图清单读取右栏所需的最小宽度与首选宽度。放不下时先收起右侧工作台。访客主动打开宽文档后，如果三栏无法并排，产品会切换到紧凑导航。工作区宽度不足时，用产品右上角的工作台按钮打开资源区。标题栏使用 Exodus 的 LinuxWindowControls 和 DesktopWindowControls。windowHost.ts 只对接这组按钮，其他平台接口沿用网页模式。最小化保留窗口状态，最大化铺满阅读视口，关闭会卸载该演示，重新打开回到初始数据。
 
-research.ts 提供模拟领域状态、会话查询、分支及任务锚点、事项和文件数据。时间线使用上游测试工具构造消息记录。分支、Worker 和审批由正式客户端的投影逻辑渲染。portfolio.mjs 在构建时替换指定的数据读取和命令接口，禁用布局上传，将代码高亮和 CSV 阅读所需的 Web Worker 打入离线文件。禁止引用 gallery。文件体积约 18 MB，三个沙箱共享一次解压，后两段接近视口才挂载。
+research.ts 提供模拟领域状态、会话查询、分支及任务锚点、事项和文件数据。时间线使用上游测试工具构造消息记录。分支、Worker 和审批由正式客户端的投影逻辑渲染。portfolio.mjs 在构建时替换指定的数据读取和命令接口，禁用布局上传，将代码高亮和 CSV 阅读所需的 Web Worker 打入离线文件。每个线程有独立的本地回放状态。会话查询和实时投影共用消息标识。Worker 子线程的命令来自 turnItems，执行状态和结果通过 workItems、workAttempts 与 workDeliveries 提供给正式客户端。两个任务可并行，Mira 按结果到达顺序回复。切换视图不重启任务。禁止引用 gallery。文件体积约 18 MB，三个沙箱共享一次解压，后两段接近视口才挂载。
 
 这里不启动登录、设备配对、模型服务、文件系统、远程连接或后台任务。模型选择展示 replay。输入区保留原生只读状态。memory.js 把存储限制在内存中，拦截写入、粘贴、附件、编辑和表单提交。沙箱与内容安全策略限制网络访问。未接入的设置及外部工具入口不作为演示路径。三个实例不共享决策，刷新页面或切换语言会重置。产品及字体许可随文档内嵌。
 

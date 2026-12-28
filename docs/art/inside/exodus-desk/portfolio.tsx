@@ -17,7 +17,7 @@ import { exodusStreams } from "~/environments/exodus"
 import { environmentProjects } from "~/environments/workspace/projects"
 import { environmentSession } from "~/environments/access"
 import { environmentThreadDetails } from "~/environments/threads"
-import { projection, project, documents, renVisibleItems } from "./research"
+import { projection, project, documents, visibleItems, workerJobs } from "./research"
 
 const locale = document.documentElement.lang
 const translations = { en: {}, zh }
@@ -27,11 +27,11 @@ initializeGT({
   loadTranslations: async (lang) => translations[lang],
 })
 startAppearanceRuntime()
-const domain = Atom.make(AsyncResult.success(projection()))
+const domain = Atom.make((get) => AsyncResult.success(projection(get(workerJobs))))
 exodusStreams.domainProjection = () => domain
 const originalItems = environmentThreadDetails.timelineVisibleTurnItemsAtom
 environmentThreadDetails.timelineVisibleTurnItemsAtom = (ref) =>
-  ref.threadId === "thread:ren" ? renVisibleItems : originalItems(ref)
+  visibleItems.get(ref.threadId) ?? originalItems(ref)
 const session = Atom.make(AsyncResult.success({ authenticated: true, permissions: [] }))
 environmentSession.sessionStateAtom = () => session
 const single = Atom.make(project)
@@ -78,6 +78,18 @@ window.addEventListener("study:summary", () => {
   const { viewConversationId, effectiveLayout } = store.getSnapshot()
   if (viewConversationId !== "ren" || effectiveLayout.resources.collapsed || innerWidth < minimum + NAV_COMPACT_WIDTH) return
   store.addViewToResources({ kind: "file", projectId: project.id, path: "summary.md" })
+})
+// The compact workbench is a bottom sheet. Reveal a newly delivered result
+// within its own scroll area, leaving expanded commands and the page alone.
+window.addEventListener("study:worker-result", () => {
+  requestAnimationFrame(() => {
+    const result = document.querySelector("[data-slot=worker-result-prose]")
+    const list = result?.closest("[data-slot=worker-timeline]")
+    if (!list || list.querySelector("[data-slot=tool-trace-trigger][aria-expanded=true]")) return
+    const dock = list.closest("[data-slot=worker-view]")?.querySelector("[data-slot=worker-dock]")
+    const bottom = dock?.getBoundingClientRect().top ?? list.getBoundingClientRect().bottom
+    if (result.getBoundingClientRect().bottom > bottom) list.scrollTop = list.scrollHeight
+  })
 })
 // Start direct chats at the latest exchange after the virtual list and composer mount.
 const ready = new MutationObserver(() => {

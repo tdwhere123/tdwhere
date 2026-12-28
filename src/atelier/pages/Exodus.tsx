@@ -52,8 +52,8 @@ export default function Exodus() {
       </div>
       <div className="x-body">
         <p className="x-caption">{w(
-          '对话和数据均为虚构。点开分支、Worker 或事项查看记录。窗口较窄时，点右上角的工作台图标。',
-          'Fictional conversations and data. Open a fork, Worker or matter. On small screens, use the Workbench icon at the top right.',
+          '打开分支，和 Mira 试试另一种实验顺序。展开 Worker，点任务名看它怎样核对数据，再回到主对话看 Mira 的回复。对话和数据均为模拟。',
+          'Open the fork to explore a different trial order. Expand Workers and select a task to watch the checks, then return to Mira’s reply. Conversations and data are simulated.',
         )}</p>
         <section className="x-review x-calculation">
           <div>

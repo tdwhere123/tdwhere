@@ -7,13 +7,14 @@ import { emptyDomainProjectionState, currentBindingKey } from "@exodus/client-ru
 import { useAtomValue } from "@effect/atom-react"
 import { appAtomRegistry } from "~/rpc/atomRegistry"
 import { Atom } from "effect/reactivity"
-import { useMemo } from "react"
+import { useEffect, useMemo } from "react"
 import * as DateTime from "effect/DateTime"
 import * as Option from "effect/Option"
 import * as Cause from "effect/Cause"
 // Fictional, paired pilot observations. The table, timelines, and receipts
 // describe the same example. No provider, file system, or command transport.
 
+const command = "python summarize.py observations.csv"
 const stamp = "2026-04-17T09:42:00Z"
 const observations = [
   ["P01", 8, 10],
@@ -186,13 +187,13 @@ print("Declined", sum(d < 0 for d in delta))`,
           "第三稿里这句「雨声有助于记忆」，是不是写得太满了？",
           "八个人都是第二轮才听到雨声。多记住一个词，也可能只是练熟了。",
           "那先核对每个人的分数，再改摘要。",
-          "五个人多记了，P02 和 P07 各少记一个，P04 两轮一样。",
+          "我让两个 Worker 分头核对。一个逐人查分数，一个重算摘要里的平均数。",
         ]
       : [
           "Does the draft go too far in saying that rain improves memory?",
           "Everyone did the quiet block first. On the second pass they already knew what to expect.",
           "Check the eight pairs and see how we could revise the abstract.",
-          "One more word on average. P02 and P07 recalled one fewer, and P04 was unchanged. I included those cases in the results.",
+          "I’ve split the check into two tasks. One Worker will check each pair, the other will recalculate the means in the abstract.",
         ],
     ren: zh
       ? [
@@ -203,7 +204,7 @@ print("Declined", sum(d < 0 for d in delta))`,
     xi: zh
       ? ["下一轮先放雨声？", "只换一次顺序还是分不开练习的影响。可以让一半人先听雨声。"]
       : ["Rain first next time?", "Counterbalance the order. Start half the participants in rain."],
-    fork: zh ? ["如果换个顺序呢？", next] : ["What if we reverse the order?", next],
+    fork: [pick("如果让所有人先听雨声，能排除练习的影响吗？", "Would starting everyone in rain rule out practice?")],
   }
   const room = zh
     ? [
@@ -222,15 +223,60 @@ print("Declined", sum(d < 0 for d in delta))`,
         "P04 scored ten both times. Did we include that pair?",
         "Yes. Five improved, two declined and one was unchanged. The individual observations are in the same folder.",
       ]
+  const branch = [
+    pick(
+      "还是分不开。原来第二轮是雨声，换个顺序，第二轮就变成安静。只要所有人的顺序相同，练习的影响就一直跟着第二轮走。",
+      "No. Quiet would now come second. As long as everyone gets the same order, practice still favors whichever condition comes second.",
+    ),
+    pick("如果还是八个人、两套词表，具体怎么排？", "How would you assign eight people and two word lists?"),
+    pick(
+      "分成四组，每组两人。\n\n| 组别 | 第一轮 | 第二轮 |\n| --- | --- | --- |\n| 1 | 安静 · A | 雨声 · B |\n| 2 | 安静 · B | 雨声 · A |\n| 3 | 雨声 · A | 安静 · B |\n| 4 | 雨声 · B | 安静 · A |\n\n这样两种声音各有四人先做，词表 A 和 B 也各有四人先用。",
+      "Use four groups of two.\n\n| Group | First | Second |\n| --- | --- | --- |\n| 1 | Quiet · A | Rain · B |\n| 2 | Quiet · B | Rain · A |\n| 3 | Rain · A | Quiet · B |\n| 4 | Rain · B | Quiet · A |\n\nFour people start in each sound condition, and four start with each list.",
+    ),
+  ]
   const workers = [
-    { id: "pairs", title: matters[2].text.title, brief: matters[2].text.goal, result: { summary: result } },
+    {
+      id: "pairs",
+      title: matters[2].text.title,
+      brief: pick("逐人计算雨声和安静两轮的差值。哪些人少记了？有没有相同分数？", "Compare each pair. Whose recall fell and whose scores were unchanged?"),
+      condition: pick("列出八个差值，保留相同分数。", "Report all eight differences, including ties."),
+      steps: [
+        ["cat observations.csv", files["observations.csv"]],
+        [`awk -F, 'NR > 1 {print $1, $3 - $2}' observations.csv`,
+          observations.map(([id, a, b]) => id + " " + (b - a)).join("\n")],
+      ],
+      summary: pick(
+        "八组记录都齐了。P02 从 9 降到 8，P07 也是。P04 两次都是 10，差值为 0。其余五人的得分上升。",
+        "All eight pairs are present. P02 and P07 each went from 9 to 8. P04 scored 10 twice, a difference of zero. The other five scores rose.",
+      ),
+      report: pick(
+        "逐人核对的结果回来了。P02 和 P07 各少记了一个词，P04 没变。我会在结果里写清楚，八个人中有五人多记、两人少记、一人不变。",
+        "The Worker checked every pair. P02 and P07 each recalled one fewer word and P04 was unchanged. I’ll report the full split in Results: five improved, two declined and one stayed the same.",
+      ),
+    },
     {
       id: "abstract",
       title: pick("核对摘要中的数字", "Check abstract figures"),
-      brief: pick("按八名参与者重新计算两次均值。", "Recompute both means."),
-      result: { summary: abstract },
+      brief: pick("用八组原始分数重算均值，和第三稿的摘要逐项对照。", "Recalculate the means from the eight pairs and compare them with the draft abstract."),
+      condition: pick("核实样本量和两个均值。", "Verify the sample size and both means."),
+      steps: [
+        ["head -n 7 manuscript.md", manuscript.split("\n").slice(0, 7).join("\n")],
+        [command, statistics()],
+      ],
+      summary: pick(
+        "安静组共 64 个词，雨声组共 72 个词。各除以 8，均值分别为 8 和 9，和第三稿摘要一致。",
+        "The totals were 64 words in quiet and 72 in rain. Dividing by eight gives 8 and 9, matching the abstract.",
+      ),
+      report: pick(
+        "负责摘要的 Worker 算出的均值和第三稿一致。安静时平均 8 个词，雨声下 9 个。差一个词，但还不能归因于雨声。",
+        "The Worker confirmed the means of 8 in quiet and 9 in rain. Everyone heard rain second, so the abstract can only describe a difference of one word.",
+      ),
     },
   ]
+  const revision = pick(
+    "两项都核对完了。摘要这句可以改成：\n\n> 八名参与者在安静时平均回忆出 8 个词，在雨声下平均回忆出 9 个词。由于所有人都先做安静条件，这一差异也可能来自练习。",
+    "Both checks are in. I’d revise the abstract like this.\n\n> Eight participants recalled an average of 8 words in quiet and 9 in rain. All participants completed the quiet block first, so practice may also explain the difference.",
+  )
   return {
     title,
     files,
@@ -238,6 +284,8 @@ print("Declined", sum(d < 0 for d in delta))`,
     chats,
     room,
     workers,
+    branch,
+    revision,
     roomName: pick("论文讨论", "Manuscript review"),
     forkName: pick("先听雨声会怎样？", "Rain first?"),
   }
@@ -297,7 +345,7 @@ export function useProjectFileQuery(_env, _cwd, path) {
   return { data: { contents: study.files[path] }, isPending: false, error: null, refresh() {} }
 }
 const versioned = { version: 1, createdAt, updatedAt: createdAt }
-export function projection() {
+export function projection(jobs) {
   const state = structuredClone(emptyDomainProjectionState)
   for (const id of ["mira", "ren", "xi", "fork"]) {
     const botId = id === "fork" ? "mira" : id
@@ -396,16 +444,19 @@ export function projection() {
   }
   for (const w of study.workers) {
     const attemptId = "try-" + w.id
-    const result = { sourceId: w.id, revision: 1 }
+    const job = jobs[w.id]
+    const finished = job.status === "completed" || job.status === "cancelled"
+    const result = job.delivery?.result ?? null
+    const timestamps = { createdAt: job.started, updatedAt: job.updated, version: job.version }
     state.workItems[w.id] = {
-      ...versioned,
       workItemId: w.id,
       title: w.title,
       goal: w.brief,
-      completionCondition: w.result.summary,
+      completionCondition: w.condition,
       responsibleBotId: "mira",
       projectId: null,
-      status: "completed",
+      ...timestamps,
+      status: job.status,
       artifacts: [],
       currentAttemptId: attemptId,
       result,
@@ -430,19 +481,23 @@ export function projection() {
       status: "valid",
     }
     state.workAttempts[attemptId] = {
-      ...versioned,
-      createdAt: new Date(Date.now() - 78000).toISOString(),
+      ...timestamps,
       workItemId: w.id,
       attemptId,
       attemptOrdinal: 1,
       bindingId: w.id,
       childThreadId: "thread:" + w.id,
-      launchMode: "idle_standalone",
-      phase: "completed",
-      runId: "run-one",
-      terminalOutcome: "completed",
+      launchMode: "parent_run_delegation",
+      parentRunId: "run-one",
+      delegatedTaskId: null,
+      phase: finished ? "result_committed" : job.status === "open" ? "accepted" : "result_pending",
+      runId: job.status === "open" ? null : "run-" + w.id,
+      terminalOutcome: finished ? job.status : null,
+      isArchivedLateResult: false,
+      failureReason: null,
       result,
     }
+    if (job.delivery) state.workDeliveries[job.delivery.deliveryId] = job.delivery
   }
   return state
 }
@@ -485,7 +540,6 @@ export function queries(id) {
         title: w.title,
         workItemId: w.id,
         responsibleBotId: id,
-        workStatus: "completed",
         waitingReason: null,
       })
   }
@@ -514,27 +568,192 @@ export function queries(id) {
   // The native timeline refetches its tail when live turn items change.
   // Read at request time so a retained or reopened conversation sees the same run.
   const latest = async () => {
-    const replay = id === "ren" ? appAtomRegistry.get(approval) : null
+    // Like the real RPC, let the pending read render before resolving. An
+    // immediately resolved promise can batch pending and settled together,
+    // losing the next refresh when a live delta arrives during the read.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const replay = streams[id] ? appAtomRegistry.get(streams[id]) : null
     return timelineWindow(replay ? [...rows, ...replay.rows] : rows, {
       conversationId: id,
-      anchorsInWindow,
+      anchorsInWindow: anchorsInWindow.map((anchor) => anchor.kind === "worker_dispatch"
+        ? { ...anchor, workStatus: appAtomRegistry.get(workerJobs)[anchor.workItemId].status }
+        : anchor),
       snapshotVersion: replay?.version ?? 1,
     })
   }
   return { latest, windowAround: latest }
 }
 export const useMatterChange = () => undefined
-const command = "python summarize.py observations.csv"
-const approval = Atom.make({ version: 1, status: "pending", rows: [], complete: false }).pipe(Atom.keepAlive)
+// Each iframe owns its replay. Switching views unsubscribes the reader but
+// doesn't restart a branch, drop a delivery or interrupt a running task.
+const initialJobs = Object.fromEntries(study.workers.map(({ id }) => {
+  const started = new Date().toISOString()
+  return [id, { status: "open", version: 1, started, updated: started }]
+}))
+export const workerJobs = Atom.make(initialJobs).pipe(Atom.keepAlive)
+const blank = { version: 1, status: "pending", rows: [], complete: false }
+const streams = Object.fromEntries(["ren", "mira", "fork", ...Object.keys(initialJobs)].map((id) =>
+  [id, Atom.make(blank).pipe(Atom.keepAlive)]))
+const approval = streams.ren
 const summaryReady = Atom.make((get) => get(approval).complete)
-export const renVisibleItems = Atom.make((get) =>
-  get(approval).rows.map(({ item }) => ({
-    visibility: "local",
-    sourceThreadId: item.threadId,
-    sourceItemId: item.id,
-    item,
-  })),
-)
+const inactive = Atom.make(null)
+const visible = (item) => ({
+  visibility: "local",
+  sourceThreadId: item.threadId,
+  sourceItemId: item.id,
+  item,
+})
+export const visibleItems = new Map(Object.entries(streams).map(([id, stream]) => [
+  "thread:" + id, Atom.make((get) => get(stream).rows.map(({ item }) => visible(item))),
+]))
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const now = () => DateTime.makeUnsafe(Date.now())
+const current = (id) => appAtomRegistry.get(streams[id])
+
+// Replace a streaming turn in place. Historical queries and the live item
+// projection share both the row identity and the monotonically growing version.
+function publish(id, row, complete = false, status = "resolved") {
+  const previous = current(id)
+  const rows = previous.rows.slice()
+  if (row) {
+    if (rows.at(-1)?.turnItemId === row.turnItemId) rows.pop()
+    rows.push(row)
+  }
+  appAtomRegistry.set(streams[id], { version: previous.version + 1, status, rows, complete })
+}
+function makeRow(id, key, runId, type = "assistant_message", text = "") {
+  const ordinal = (study.chats[id]?.length ?? 0) + (id === "ren" ? 1 : 0) + current(id).rows.length
+  const row = timelineItem(key, ordinal, id, { type, text })
+  const time = now()
+  return {
+    ...row,
+    runId,
+    bindingGeneration: 1,
+    conversationId: id,
+    item: { ...row.item, runId, startedAt: time, updatedAt: time, completedAt: time },
+    sourceRef: { sourceId: key, revision: 1 },
+    createdAt: new Date().toISOString(),
+  }
+}
+
+async function streamReply(id, key, runId, text, final = true) {
+  const reply = makeRow(id, key, runId)
+  const step = Math.ceil(text.length / 24)
+  for (let end = step; ; end += step) {
+    const complete = end >= text.length
+    const part = text.slice(0, end)
+    const updatedAt = now()
+    publish(id, {
+      ...reply,
+      textPreview: part,
+      item: {
+        ...reply.item,
+        text: part,
+        streaming: !complete,
+        status: complete ? "completed" : "running",
+        updatedAt,
+        completedAt: complete ? updatedAt : null,
+      },
+    }, complete && final)
+    if (complete) break
+    await wait(110)
+  }
+}
+
+async function runStep(id, key, runId, [input, output], duration) {
+  const row = makeRow(id, key, runId)
+  const commandRow = {
+    ...row,
+    messageId: null,
+    textPreview: input,
+    item: {
+      ...row.item,
+      type: "command_execution",
+      title: "bash",
+      input,
+      executionLocation: { host: "Exodus", cwd: "/research" },
+      output: "",
+      status: "running",
+      completedAt: null,
+    },
+  }
+  publish(id, commandRow)
+  await wait(duration)
+  if (current(id).status === "cancelled") return false
+  const completedAt = now()
+  publish(id, {
+    ...commandRow,
+    item: { ...commandRow.item, status: "completed", exitCode: 0, output, completedAt, updatedAt: completedAt },
+  })
+  return true
+}
+
+async function continueBranch() {
+  const [answer, followUp, plan] = study.branch
+  await streamReply("fork", "order", "run-one", answer, false)
+  await wait(950)
+  publish("fork", makeRow("fork", "groups", "run-two", "user_message", followUp))
+  await wait(700)
+  await streamReply("fork", "plan", "run-two", plan)
+}
+
+function updateJob(id, status) {
+  const jobs = appAtomRegistry.get(workerJobs)
+  const job = jobs[id]
+  const updated = new Date().toISOString()
+  const started = status === "running" ? updated : job.started
+  const delivery = status === "completed" ? {
+    deliveryId: "delivery-" + id,
+    workItemId: id,
+    attemptId: "try-" + id,
+    targetConversationId: "mira",
+    targetBindingId: "mira",
+    kind: "result_published",
+    result: { sourceId: id + "-result", revision: 1 },
+    publishedAt: updated,
+    uiDeliveredAt: null,
+    userViewedAt: null,
+    observedByRunId: "report-" + id,
+    observedAt: updated,
+    version: 1,
+  } : null
+  appAtomRegistry.set(workerJobs, {
+    ...jobs, [id]: { status, started, updated, delivery, version: job.version + 1 },
+  })
+  // Notify the live tail that the dispatch anchor's work status changed.
+  const mira = current("mira")
+  publish("mira", null, mira.complete, mira.status)
+  return delivery
+}
+
+// Both tasks can run at once. Take a snapshot at delivery and serialize the
+// Bot's responses so messages from two completions never interleave.
+let reports = Promise.resolve()
+async function runWorker(worker) {
+  const { id, steps, summary } = worker
+  const runId = "run-" + id
+  updateJob(id, "running")
+  for (const [index, step] of steps.entries()) {
+    if (!await runStep(id, id + "-step-" + index, runId, step, 2000)) return
+  }
+  const result = makeRow(id, id + "-result", runId, "assistant_message", summary)
+  publish(id, result, true)
+  const delivery = updateJob(id, "completed")
+  const jobs = appAtomRegistry.get(workerJobs)
+  const both = study.workers.every((w) => jobs[w.id].status === "completed")
+  const text = worker.report + (both ? "\n\n" + study.revision : "")
+  reports = reports.then(async () => {
+    await wait(550)
+    await streamReply(delivery.targetConversationId, "reply-" + id, delivery.observedByRunId, text)
+  })
+}
+
+function startThread(id) {
+  if (!streams[id] || current(id).status !== "pending") return
+  if (id === "fork") void continueBranch()
+  const worker = study.workers.find((w) => w.id === id)
+  if (worker) void runWorker(worker)
+}
 
 // Replay the output of the displayed script using the same fictional CSV.
 function statistics() {
@@ -552,88 +771,25 @@ function statistics() {
 }
 
 async function replayExport() {
-  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-  const now = () => DateTime.makeUnsafe(Date.now())
-  const publish = (rows, complete = false) => {
-    const version = appAtomRegistry.get(approval).version + 1
-    appAtomRegistry.set(approval, { version, status: "resolved", rows, complete })
-  }
-  const row = (id, ordinal) => ({
-    ...timelineItem(id, ordinal, "ren"),
-    bindingGeneration: 1,
-    conversationId: "ren",
-    sourceRef: { sourceId: id, revision: 1 },
-    createdAt: new Date().toISOString(),
-  })
-  const run = row("summarize", 3)
-  const startedAt = now()
-  const execution = {
-    ...run,
-    messageId: null,
-    textPreview: command,
-    item: {
-      ...run.item,
-      type: "command_execution",
-      title: "bash",
-      input: command,
-      executionLocation: { host: "Exodus", cwd: "/research" },
-      output: "",
-      status: "running",
-      startedAt,
-      updatedAt: startedAt,
-      completedAt: null,
-    },
-  }
-  publish([execution])
-  await wait(2200)
-  const completedAt = now()
-  const done = {
-    ...execution,
-    item: { ...execution.item, status: "completed", exitCode: 0, output: statistics(), completedAt, updatedAt: completedAt },
-  }
-  publish([done])
+  await runStep("ren", "summarize", "run-one", [command, statistics()], 2200)
   await wait(650)
-
-  const reply = row("paired-result", 4)
-  const replyStart = now()
   const text = document.documentElement.lang === "zh"
     ? "算进去了。P04 两轮都是 10 分，差值记作 0。\n\n八个人在安静时平均记起 8 个词，听雨时是 9 个。5 人多记了，2 人少记了，1 人不变。\n\n所有人都是第二轮才听到雨声，多记的这一个词也可能跟练习有关。匿名汇总放在 `summary.md` 里了。"
     : "I included P04. Both scores were 10, so the difference was zero.\n\nAcross all eight pairs, mean recall was 8 words in quiet and 9 in rain. Five people recalled more, two fewer, and one the same.\n\nEveryone heard rain second, so practice could explain the extra word. I saved the anonymous table in `summary.md`."
-  const step = Math.ceil(text.length / 24)
-  for (let end = step; ; end += step) {
-    const complete = end >= text.length
-    const part = text.slice(0, end)
-    const updatedAt = now()
-    const message = {
-      ...reply,
-      textPreview: part,
-      item: {
-        ...reply.item,
-        text: part,
-        streaming: !complete,
-        status: complete ? "completed" : "running",
-        startedAt: replyStart,
-        updatedAt,
-        completedAt: complete ? updatedAt : null,
-      },
-    }
-    publish([done, message], complete)
-    if (complete) break
-    await wait(110)
-  }
+  await streamReply("ren", "paired-result", "run-one", text)
   window.dispatchEvent(new Event("study:summary"))
 }
 
 const empty = { status: "absent", data: Option.none(), error: Option.none() }
 export function useEnvironmentThread(env, id) {
-  const replay = useAtomValue(approval, (value) => id === "thread:ren" ? value : null)
+  const key = env && id?.startsWith("thread:") ? id.slice(7) : null
+  const replay = useAtomValue(streams[key] ?? inactive)
+  useEffect(() => { startThread(key) }, [key])
   const status = replay?.status
   return useMemo(() => {
     if (!env || !id) return empty
-    const worker = study.workers.find((w) => id === "thread:" + w.id)
-    const turnItems = worker
-      ? [timelineItem(worker.id, 0, worker.id, { text: worker.result.summary }).item]
-      : replay?.rows.map(({ item }) => item) ?? []
+    const turnItems = replay?.rows.map(({ item }) => item) ?? []
+    const runIds = [...new Set(turnItems.map((item) => item.runId))]
     return {
       status: "live",
       error: Option.none(),
@@ -642,22 +798,14 @@ export function useEnvironmentThread(env, id) {
         threadId: id,
         thread: { id, modelSelection: model, worktreePath: null, branch: null, projectId: null },
         turnItems,
-        visibleTurnItems: turnItems.map((item) => ({
-          visibility: "local",
-          sourceThreadId: id,
-          sourceItemId: item.id,
-          item,
+        visibleTurnItems: turnItems.map(visible),
+        runs: runIds.map((runId) => ({
+          id: runId,
+          threadId: id,
+          status: status === "cancelled" ? "cancelled" :
+            replay.complete || runId !== runIds.at(-1) ? "completed" : "running",
+          executionLocation: { host: "Exodus", cwd: "/research" },
         })),
-        runs: worker || turnItems.length
-          ? [
-              {
-                id: "run-one",
-                threadId: id,
-                status: worker || replay.complete ? "completed" : "running",
-                executionLocation: { host: "Exodus", cwd: "/research" },
-              },
-            ]
-          : [],
         messages: [],
         activities: [],
         checkpoints: [],
@@ -682,6 +830,38 @@ export async function offlineCommand({ input } = {}) {
     if (input.decision === "accept") void replayExport()
     else appAtomRegistry.set(approval, { version: 2, status: "cancelled", rows: [], complete: false })
     return ok({})
+  }
+  if (input?.command === "work.markUiDelivered" || input?.command === "work.markUserViewed") {
+    const jobs = appAtomRegistry.get(workerJobs)
+    const id = Object.keys(jobs).find((key) => jobs[key].delivery?.deliveryId === input.payload.deliveryId)
+    if (id) {
+      const job = jobs[id]
+      const viewed = input.command === "work.markUserViewed"
+      const time = new Date().toISOString()
+      const delivery = {
+        ...job.delivery,
+        uiDeliveredAt: job.delivery.uiDeliveredAt ?? time,
+        userViewedAt: viewed ? time : job.delivery.userViewedAt,
+        version: job.delivery.version + 1,
+      }
+      appAtomRegistry.set(workerJobs, { ...jobs, [id]: { ...job, delivery } })
+      if (viewed) window.dispatchEvent(new Event("study:worker-result"))
+      return ok({ ...input, outcome: { kind: "success", value: { delivery } } })
+    }
+  }
+  if (input?.command === "work.cancel") {
+    const id = input.payload.workItemId
+    const job = appAtomRegistry.get(workerJobs)[id]
+    if (job?.status === "running" && job.version === input.payload.expectedVersion) {
+      const row = current(id).rows.at(-1)
+      const time = now()
+      publish(id, {
+        ...row,
+        item: { ...row.item, status: "cancelled", completedAt: time, updatedAt: time },
+      }, true, "cancelled")
+      updateJob(id, "cancelled")
+      return ok({ ...input, outcome: { kind: "success", value: {} } })
+    }
   }
   if (Object.hasOwn(study.files, input?.documentId))
     return ok({ kind: "read", contents: study.files[input.documentId] })
@@ -729,13 +909,13 @@ const shells = Object.entries(study.chats).map(([id, messages]) => ({
   createdAt,
   source: { latestVisibleMessage: { text: messages.at(-1), createdAt } },
 }))
-const inbox = Atom.make((get) => {
-  const replay = get(approval)
-  if (!replay.complete) return shells
-  const { textPreview, createdAt } = replay.rows.at(-1)
-  return shells.map((shell) => shell.id === "thread:ren"
-    ? { ...shell, updatedAt: createdAt, source: { latestVisibleMessage: { text: textPreview, createdAt } } }
-    : shell)
-})
+const inbox = Atom.make((get) => shells.map((shell) => {
+  const stream = streams[shell.id.slice(7)]
+  const replay = stream && get(stream)
+  const row = replay?.rows.findLast(({ item }) => item.type === "assistant_message" && !item.streaming)
+  if (!row) return shell
+  const { textPreview, createdAt } = row
+  return { ...shell, updatedAt: createdAt, source: { latestVisibleMessage: { text: textPreview, createdAt } } }
+}))
 export const useQuietThreadShells = () => useAtomValue(inbox)
 export const useOfflineCommand = () => offlineCommand
